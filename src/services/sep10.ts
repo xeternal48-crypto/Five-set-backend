@@ -12,7 +12,7 @@ import { trace, SpanStatusCode } from '@opentelemetry/api';
 import config, { SEP10_CLIENT_DOMAIN_PATTERN } from '../config';
 import { safeFetch, SafeFetchError, SafeFetchOptions } from '../utils/safeFetch';
 
-const tracer = trace.getTracer('scout-off-backend');
+const tracer = trace.getTracer('five-set-backend');
 
 /**
  * Error codes for SEP-10 authentication failures.
@@ -36,7 +36,7 @@ export enum Sep10ErrorCode {
   NO_OPERATIONS = 'NO_OPERATIONS',
   /** First operation must be manageData */
   WRONG_OPERATION_TYPE = 'WRONG_OPERATION_TYPE',
-  /** Operation name must be 'scoutoff auth' */
+  /** Operation name must be 'FiveSet auth' */
   WRONG_OPERATION_NAME = 'WRONG_OPERATION_NAME',
   /** Missing or invalid nonce value */
   INVALID_NONCE = 'INVALID_NONCE',
@@ -251,7 +251,7 @@ function signedBy(tx: Transaction, publicKey: string): boolean {
  * The client must sign it with their Stellar keypair and return the XDR.
  *
  * Optionally includes the web_auth_domain operation if WEB_AUTH_DOMAIN is configured.
- * Per SEP-10, the first operation must be manageData with name 'scoutoff auth',
+ * Per SEP-10, the first operation must be manageData with name 'FiveSet auth',
  * and any additional operations (like web_auth_domain) must be sourced by the server.
  */
 export function buildChallenge(
@@ -268,10 +268,10 @@ export function buildChallenge(
       networkPassphrase: config.networkPassphrase,
     });
 
-    // Add the mandatory first operation: manageData with 'scoutoff auth'
+    // Add the mandatory first operation: manageData with 'FiveSet auth'
     txBuilder.addOperation(
       Operation.manageData({
-        name: 'scoutoff auth',
+        name: 'FiveSet auth',
         value: crypto.randomBytes(48).toString('base64'),
         source: accountId,
       }),
@@ -408,7 +408,7 @@ export function verifyChallenge(xdr: string): { account: string; clientDomain?: 
     const manageDataOp = op as Operation.ManageData;
 
     // 6. Verify the operation name matches the expected server string
-    if (manageDataOp.name !== 'scoutoff auth') {
+    if (manageDataOp.name !== 'FiveSet auth') {
       throw new Sep10Error(
         Sep10ErrorCode.WRONG_OPERATION_NAME,
         'Invalid challenge: wrong operation name',
@@ -640,3 +640,4 @@ export function getErrorMapping(code: Sep10ErrorCode): {
       };
   }
 }
+

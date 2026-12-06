@@ -1,16 +1,16 @@
 {
-  "name": "scout-off-backend",
+  "name": "five-set-backend",
   "version": "1.0.0",
-  "description": "Backend API for ScoutOff — decentralized football scouting platform on Stellar",
+  "description": "Backend API for FiveSet — decentralized football scouting platform on Stellar",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/scout-off/scout-off-backend.git"
+    "url": "git+https://github.com/five-set/five-set-backend.git"
   },
   "bugs": {
-    "url": "https://github.com/scout-off/scout-off-backend/issues"
+    "url": "https://github.com/five-set/five-set-backend/issues"
   },
-  "homepage": "https://github.com/scout-off/scout-off-backend#readme",
+  "homepage": "https://github.com/five-set/five-set-backend#readme",
   "keywords": [
     "stellar",
     "soroban",
@@ -241,3 +241,4 @@
     "better-sqlite3": true
   }
 }
+

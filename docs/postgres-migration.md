@@ -1,10 +1,10 @@
 # PostgreSQL Migration Guide
 
-This guide documents the process for migrating a Scout-Off backend deployment from SQLite to PostgreSQL.
+This guide documents the process for migrating a five-set backend deployment from SQLite to PostgreSQL.
 
 ## Overview
 
-Scout-Off supports two database drivers:
+five-set supports two database drivers:
 
 - **SQLite** (default): Fast, simple, file-based. Suitable for single-instance deployments.
 - **PostgreSQL** (opt-in): Network-accessible, supports horizontal scaling, concurrent connections.
@@ -16,7 +16,7 @@ The migration is reversible within a maintenance window.
 > SQL _schema_ migrations are named, paired across dialects, and ordered, see
 > [db/README.md](../db/README.md).
 
-> **Helm chart default:** the `helm/scout-off-backend` chart ships with a
+> **Helm chart default:** the `helm/five-set-backend` chart ships with a
 > single-replica, SQLite-backed default topology (`replicaCount: 1`, HPA and
 > PDB disabled). Horizontal scaling (multiple replicas or the HPA) requires
 > PostgreSQL — switch `env.DB_DRIVER` to `postgres` and provide
@@ -85,20 +85,20 @@ Breaking this down:
 - `password` — User password (keep secure; use secrets management)
 - `host` — PostgreSQL server hostname or IP
 - `5432` — PostgreSQL port (default; adjust if your server runs on a different port)
-- `dbname` — Database name (e.g., `scout_off`)
+- `dbname` — Database name (e.g., `five_set`)
 
 **Examples:**
 
 Local development (Docker Compose):
 
 ```
-DATABASE_URL=postgresql://scout_user:password@postgres:5432/scout_off
+DATABASE_URL=postgresql://scout_user:password@postgres:5432/five_set
 ```
 
 AWS RDS:
 
 ```
-DATABASE_URL=postgresql://scout_user:password@scout-off-db.abc123.us-east-1.rds.amazonaws.com:5432/scout_off
+DATABASE_URL=postgresql://scout_user:password@five-set-db.abc123.us-east-1.rds.amazonaws.com:5432/five_set
 ```
 
 Heroku Postgres:
@@ -145,7 +145,7 @@ docker-compose up -d postgres
 Verify connectivity:
 
 ```bash
-docker-compose exec postgres psql -U scout_user -d scout_off -c "SELECT 1"
+docker-compose exec postgres psql -U scout_user -d five_set -c "SELECT 1"
 ```
 
 ### Production Setup
@@ -155,8 +155,8 @@ Create a dedicated database and user:
 ```sql
 -- Connect to PostgreSQL as admin
 CREATE USER scout_user WITH PASSWORD '[strong-password]';
-CREATE DATABASE scout_off OWNER scout_user;
-GRANT ALL PRIVILEGES ON DATABASE scout_off TO scout_user;
+CREATE DATABASE five_set OWNER scout_user;
+GRANT ALL PRIVILEGES ON DATABASE five_set TO scout_user;
 ```
 
 ## Step 2: Freeze writes and capture the source
@@ -172,7 +172,7 @@ Create a consistent backup using SQLite's backup API/CLI (including committed
 WAL contents); do not copy only the `.db` file while its WAL may be live:
 
 ```bash
-sqlite3 /data/scout-off.db ".backup '/backups/scout-off-cutover.db'"
+sqlite3 /data/five-set.db ".backup '/backups/five-set-cutover.db'"
 ```
 
 Keep this backup immutable throughout copy and resume. Preserve the existing
@@ -186,9 +186,9 @@ same connection/TLS settings intended for the application. Run from a checkout
 with development dependencies installed (the CLI uses ts-node):
 
 ```bash
-export DATABASE_URL='postgresql://scout_user:[password]@postgres-host:5432/scout_off'
+export DATABASE_URL='postgresql://scout_user:[password]@postgres-host:5432/five_set'
 export DATABASE_SSL=true
-npm run db:migrate-to-postgres -- --sqlite /backups/scout-off-cutover.db --batch-size 500
+npm run db:migrate-to-postgres -- --sqlite /backups/five-set-cutover.db --batch-size 500
 ```
 
 The tool opens SQLite read-only in one snapshot and applies PostgreSQL
@@ -205,7 +205,7 @@ Each batch and its `_migration_progress` checkpoint commit atomically. If the
 process or network fails, keep writes frozen and use the identical backup:
 
 ```bash
-npm run db:migrate-to-postgres -- --sqlite /backups/scout-off-cutover.db --batch-size 500 --resume
+npm run db:migrate-to-postgres -- --sqlite /backups/five-set-cutover.db --batch-size 500 --resume
 ```
 
 Resume validates source contents, row order and the migration bundle against
@@ -245,7 +245,7 @@ services:
   backend:
     environment:
       DB_DRIVER: postgres
-      DATABASE_URL: 'postgresql://scout_user:${DB_PASSWORD}@postgres:5432/scout_off'
+      DATABASE_URL: 'postgresql://scout_user:${DB_PASSWORD}@postgres:5432/five_set'
 ```
 
 ### Kubernetes / Other Orchestration
@@ -354,7 +354,7 @@ If issues arise, rollback to SQLite:
 
 ```bash
 export DB_DRIVER=sqlite
-export DB_PATH=scout-off.db
+export DB_PATH=five-set.db
 ```
 
 4. Restart backend instances
@@ -391,7 +391,7 @@ because the RDS CA is in the system trust store used by the `pg` library.
 
 ```bash
 DATABASE_SSL=true
-DATABASE_URL="postgresql://scout_user:password@your-rds-host.region.rds.amazonaws.com:5432/scout_off"
+DATABASE_URL="postgresql://scout_user:password@your-rds-host.region.rds.amazonaws.com:5432/five_set"
 ```
 
 If you need to specify the CA bundle explicitly, do so via `PGSSLROOTCERT` (a standard `libpq`
@@ -445,7 +445,7 @@ When running Postgres locally or inside a private Docker network with no TLS con
 
 ```bash
 DATABASE_SSL=false   # or leave unset
-DATABASE_URL="postgresql://scout_user:password@localhost:5432/scout_off"
+DATABASE_URL="postgresql://scout_user:password@localhost:5432/five_set"
 ```
 
 ### How it works internally
@@ -465,7 +465,7 @@ For high-concurrency deployments, use PgBouncer or pgpool2:
 
 ```ini
 [databases]
-scout_off = host=postgres port=5432 dbname=scout_off user=scout_user password=password
+five_set = host=postgres port=5432 dbname=five_set user=scout_user password=password
 
 [pgbouncer]
 pool_mode = transaction
@@ -476,14 +476,14 @@ default_pool_size = 25
 Then connect backend to PgBouncer:
 
 ```bash
-DATABASE_URL="postgresql://scout_user:password@pgbouncer:6432/scout_off"
+DATABASE_URL="postgresql://scout_user:password@pgbouncer:6432/five_set"
 ```
 
 ## Performance Tuning
 
 ### PostgreSQL Configuration (`postgresql.conf`)
 
-For typical Scout-Off workloads:
+For typical five-set workloads:
 
 ```ini
 # Connection limits
@@ -521,7 +521,7 @@ SELECT pg_reload_conf();
 Verify PostgreSQL is running and accessible:
 
 ```bash
-psql -h postgres-host -U scout_user -d scout_off -c "SELECT 1"
+psql -h postgres-host -U scout_user -d five_set -c "SELECT 1"
 ```
 
 ### Migration Fails
@@ -553,7 +553,7 @@ SELECT * FROM pg_stat_user_indexes WHERE idx_scan = 0;
 A: Yes. Continue to back up PostgreSQL using `pg_dump`:
 
 ```bash
-pg_dump -h postgres-host -U scout_user scout_off | gzip > backup-$(date +%Y%m%d).sql.gz
+pg_dump -h postgres-host -U scout_user five_set | gzip > backup-$(date +%Y%m%d).sql.gz
 ```
 
 **Q: What about read replicas?**
@@ -610,3 +610,4 @@ For issues with the migration or PostgreSQL driver support, open an issue on the
 - PostgreSQL version
 - Data size (approx. table row counts)
 - Deployment environment (Docker, Kubernetes, etc.)
+

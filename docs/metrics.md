@@ -19,11 +19,11 @@ restart. Aggregate across replicas in Prometheus.
 
 ```yaml
 scrape_configs:
-  - job_name: scout-off-backend
+  - job_name: five-set-backend
     metrics_path: /metrics
     scrape_interval: 15s
     static_configs:
-      - targets: ['scout-off-backend:4000']
+      - targets: ['five-set-backend:4000']
 ```
 
 ## Metrics
@@ -66,31 +66,31 @@ Histograms expose the usual `_bucket{le=…}`, `_sum` and `_count` series.
 | Metric                                             | Type    | Labels          | Description                                                                                                                                                                                                                                            |
 | -------------------------------------------------- | ------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `indexer_ledger_lag`                               | gauge   | —               | Ledgers behind the chain tip after the last indexer poll                                                                                                                                                                                               |
-| `scout_off_indexer_last_success_timestamp_seconds` | gauge   | —               | Unix time of the last successful indexer poll, including polls that found no events (0 = never)                                                                                                                                                        |
-| `scout_off_indexer_poll_failures_total`            | counter | —               | Failed indexer polls since process start                                                                                                                                                                                                               |
-| `scout_off_circuit_breaker_state`                  | gauge   | `breaker`       | Circuit breaker state: 0 = closed, 1 = half-open, 2 = open                                                                                                                                                                                             |
-| `scout_off_circuit_breaker_transitions_total`      | counter | `breaker`, `to` | Circuit breaker state transitions by destination state                                                                                                                                                                                                 |
+| `five_set_indexer_last_success_timestamp_seconds` | gauge   | —               | Unix time of the last successful indexer poll, including polls that found no events (0 = never)                                                                                                                                                        |
+| `five_set_indexer_poll_failures_total`            | counter | —               | Failed indexer polls since process start                                                                                                                                                                                                               |
+| `five_set_circuit_breaker_state`                  | gauge   | `breaker`       | Circuit breaker state: 0 = closed, 1 = half-open, 2 = open                                                                                                                                                                                             |
+| `five_set_circuit_breaker_transitions_total`      | counter | `breaker`, `to` | Circuit breaker state transitions by destination state                                                                                                                                                                                                 |
 | `stuck_pending_pins_count`                         | gauge   | —               | Pending IPFS pins older than the reconciliation cutoff. Updated by the pin reconciliation job                                                                                                                                                          |
-| `scout_off_tier_divergence_total`                  | counter | —               | Players whose derived tier differs from stored `progress_level`, counted since process start (#1132). A sustained non-zero value indicates the indexer has missed `milestone_approved` events; run a reindex to resolve (see [runbook.md](runbook.md)) |
+| `five_set_tier_divergence_total`                  | counter | —               | Players whose derived tier differs from stored `progress_level`, counted since process start (#1132). A sustained non-zero value indicates the indexer has missed `milestone_approved` events; run a reindex to resolve (see [runbook.md](runbook.md)) |
 
 ### Webhooks
 
 | Metric                                          | Type    | Labels                                         | Description                                                                                           |
 | ----------------------------------------------- | ------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `webhook_delivery_total`                        | counter | `status` (`success`, `failure`, `dead_letter`) | Webhook delivery outcomes                                                                             |
-| `scout_off_webhook_dead_letters_total`          | gauge   | `subscription_id`                              | Current dead-letter queue depth per subscription (#1131). Despite the `_total` suffix this is a gauge |
-| `scout_off_webhook_dead_letters_inserted_total` | counter | —                                              | Lifetime dead-letter inserts                                                                          |
-| `scout_off_webhook_subscriptions`               | gauge   | `status`                                       | Webhook subscriptions by health status (`active`, `degraded`, `suspended`)                            |
-| `scout_off_webhook_circuit_open_total`          | counter | —                                              | Deliveries skipped because the subscription's circuit breaker was open                                |
-| `scout_off_webhook_retry_success_total`         | counter | —                                              | Dead letters successfully redelivered by the automatic retry job                                      |
-| `scout_off_webhook_dispatch_queue_depth`        | gauge   | `state` (`pending`, `active`)                  | Indexer webhook dispatch queue depth (see [indexer-webhook-queue.md](indexer-webhook-queue.md))       |
-| `scout_off_webhook_dispatch_queue_latency_ms`   | summary | —                                              | Indexer webhook dispatch latency in milliseconds (`_sum`, `_count`)                                   |
+| `five_set_webhook_dead_letters_total`          | gauge   | `subscription_id`                              | Current dead-letter queue depth per subscription (#1131). Despite the `_total` suffix this is a gauge |
+| `five_set_webhook_dead_letters_inserted_total` | counter | —                                              | Lifetime dead-letter inserts                                                                          |
+| `five_set_webhook_subscriptions`               | gauge   | `status`                                       | Webhook subscriptions by health status (`active`, `degraded`, `suspended`)                            |
+| `five_set_webhook_circuit_open_total`          | counter | —                                              | Deliveries skipped because the subscription's circuit breaker was open                                |
+| `five_set_webhook_retry_success_total`         | counter | —                                              | Dead letters successfully redelivered by the automatic retry job                                      |
+| `five_set_webhook_dispatch_queue_depth`        | gauge   | `state` (`pending`, `active`)                  | Indexer webhook dispatch queue depth (see [indexer-webhook-queue.md](indexer-webhook-queue.md))       |
+| `five_set_webhook_dispatch_queue_latency_ms`   | summary | —                                              | Indexer webhook dispatch latency in milliseconds (`_sum`, `_count`)                                   |
 
 ### Fees
 
 | Metric                                             | Type    | Labels | Description                                          |
 | -------------------------------------------------- | ------- | ------ | ---------------------------------------------------- |
-| `scout_off_fee_withdrawal_db_write_failures_total` | counter | —      | Fee withdrawal DB write failures since process start |
+| `five_set_fee_withdrawal_db_write_failures_total` | counter | —      | Fee withdrawal DB write failures since process start |
 
 ### Security and streaming
 
@@ -100,19 +100,19 @@ Histograms expose the usual `_bucket{le=…}`, `_sum` and `_count` series.
 | `ip_reputation_blocked_total`             | counter | —                                                   | Requests blocked by IP reputation scoring                                          |
 | `ip_reputation_penalised_total`           | counter | —                                                   | Requests that got a reputation penalty (delay or rate restriction)                 |
 | `sse_connections_active`                  | gauge   | —                                                   | Open SSE connections on this process                                               |
-| `scout_off_auth_failures_total`           | counter | `reason`                                            | Authentication failures by reason                                                  |
-| `scout_off_rate_limit_rejected_total`     | counter | `limiter`                                           | Requests rejected with 429, by limiter namespace                                   |
-| `scout_off_rate_limit_store_errors_total` | counter | —                                                   | Rate-limit store errors (requests were allowed through: fail-open)                 |
-| `scout_off_audit_chain_valid`             | gauge   | —                                                   | 1 when the last audit-log hash-chain verification passed, 0 after a break is found |
-| `scout_off_audit_chain_breaks_total`      | counter | —                                                   | Audit-log hash-chain breaks detected since process start                           |
-| `scout_off_legacy_admin_calls_total`      | counter | `route`                                             | Calls to deprecated admin routes. Non-zero means clients still use a legacy path   |
+| `five_set_auth_failures_total`           | counter | `reason`                                            | Authentication failures by reason                                                  |
+| `five_set_rate_limit_rejected_total`     | counter | `limiter`                                           | Requests rejected with 429, by limiter namespace                                   |
+| `five_set_rate_limit_store_errors_total` | counter | —                                                   | Rate-limit store errors (requests were allowed through: fail-open)                 |
+| `five_set_audit_chain_valid`             | gauge   | —                                                   | 1 when the last audit-log hash-chain verification passed, 0 after a break is found |
+| `five_set_audit_chain_breaks_total`      | counter | —                                                   | Audit-log hash-chain breaks detected since process start                           |
+| `five_set_legacy_admin_calls_total`      | counter | `route`                                             | Calls to deprecated admin routes. Non-zero means clients still use a legacy path   |
 | `profile_view_record_failures_total`      | counter | —                                                   | Failures while recording a player profile view (the view itself is still served)   |
 
 ### Indexer events
 
 | Metric                           | Type    | Labels            | Description                                                                                                                                       |
 | -------------------------------- | ------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scout_off_indexer_events_total` | counter | `type`, `outcome` | Contract events seen by the indexer. A sustained `unknown_type`/`decode_error` rate means events are being parked in `indexer_unprocessed_events` |
+| `five_set_indexer_events_total` | counter | `type`, `outcome` | Contract events seen by the indexer. A sustained `unknown_type`/`decode_error` rate means events are being parked in `indexer_unprocessed_events` |
 
 ### Process and runtime
 
@@ -125,7 +125,7 @@ Histograms expose the usual `_bucket{le=…}`, `_sum` and `_count` series.
 | `nodejs_eventloop_lag_seconds`         | gauge     | —      | Event-loop delay, 95th percentile, in seconds. High values mean the event loop is saturated           |
 | `nodejs_gc_duration_seconds`           | histogram | —      | Garbage-collection pause duration, in seconds. Buckets: 0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1 s       |
 | `nodejs_active_handles_total`          | gauge     | —      | Active libuv handles. High values may indicate resource leaks (unclosed connections, file handles, …) |
-| `scout_off_unhandled_rejections_total` | counter   | —      | Unhandled promise rejections since process start                                                      |
+| `five_set_unhandled_rejections_total` | counter   | —      | Unhandled promise rejections since process start                                                      |
 
 ## Configuration
 
@@ -168,11 +168,12 @@ Treat these thresholds as starting points and tune them for your traffic.
 | Indexer lagging           | `max(indexer_ledger_lag) > 100`                                                                                | 10m | The API is serving stale on-chain state. See [runbook.md](runbook.md)                                                                    |
 | High 5xx rate             | `sum(rate(http_errors_total{range="5xx"}[5m])) / sum(rate(http_requests_total[5m])) > 0.02`                    | 5m  | More than 2% of requests are failing                                                                                                     |
 | Slow requests             | `histogram_quantile(0.95, sum(rate(http_request_duration_ms_bucket[5m])) by (le)) > 1000`                      | 10m | p95 latency over 1 s. See [performance.md](performance.md)                                                                               |
-| Dead-letter queue growing | `sum(scout_off_webhook_dead_letters_total) > 0 and deriv(sum(scout_off_webhook_dead_letters_total)[30m:]) > 0` | 30m | Webhooks are failing and not being drained. See [webhooks.md](webhooks.md)                                                               |
-| Tier divergence           | `increase(scout_off_tier_divergence_total[15m]) > 0`                                                           | 0m  | The indexer probably missed `milestone_approved` events. See [runbook.md → Tier divergence alert](runbook.md#tier-divergence-alert-1132) |
+| Dead-letter queue growing | `sum(five_set_webhook_dead_letters_total) > 0 and deriv(sum(five_set_webhook_dead_letters_total)[30m:]) > 0` | 30m | Webhooks are failing and not being drained. See [webhooks.md](webhooks.md)                                                               |
+| Tier divergence           | `increase(five_set_tier_divergence_total[15m]) > 0`                                                           | 0m  | The indexer probably missed `milestone_approved` events. See [runbook.md → Tier divergence alert](runbook.md#tier-divergence-alert-1132) |
 | Stuck IPFS pins           | `max(stuck_pending_pins_count) > 0`                                                                            | 30m | Pins aren't completing; check Pinata health                                                                                              |
 | Slow Soroban RPC          | `histogram_quantile(0.95, sum(rate(soroban_rpc_duration_seconds_bucket[5m])) by (le)) > 5`                     | 10m | The RPC provider is degraded                                                                                                             |
 | IP reputation spike       | `sum(rate(ip_reputation_blocked_total[5m])) > 1`                                                               | 10m | Possible abuse or a misconfigured client. See [ip-reputation.md](ip-reputation.md)                                                       |
 
 See [background-jobs.md](background-jobs.md) for the jobs that update the
 indexer, pin, divergence and dead-letter metrics.
+

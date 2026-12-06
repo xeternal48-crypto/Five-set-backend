@@ -20,6 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build production image
-        run: docker build -t scout-off-docs-smoke .
+        run: docker build -t five-set-docs-smoke .
       - name: Serve API docs from the built image
-        run: docker run --rm --entrypoint node -e API_DOCS_MODE=public -e NODE_ENV=test scout-off-docs-smoke scripts/smoke-openapi-build.cjs
+        run: docker run --rm --entrypoint node -e API_DOCS_MODE=public -e NODE_ENV=test five-set-docs-smoke scripts/smoke-openapi-build.cjs
+

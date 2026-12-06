@@ -572,7 +572,7 @@ if (require.main === module) {
     }
     if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required');
     await migrateSqliteToPostgres({
-      sqlitePath: read('--sqlite') ?? process.env.DB_PATH ?? '/data/scout-off.db',
+      sqlitePath: read('--sqlite') ?? process.env.DB_PATH ?? '/data/five-set.db',
       databaseUrl: process.env.DATABASE_URL,
       batchSize: read('--batch-size') ? Number(read('--batch-size')) : undefined,
       resume: args.includes('--resume'),
@@ -591,3 +591,4 @@ if (require.main === module) {
     process.exitCode = 1;
   });
 }
+

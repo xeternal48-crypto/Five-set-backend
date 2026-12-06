@@ -1,6 +1,6 @@
 # START HERE
 
-This repository is the Scout-Off backend. The primary documentation lives in `docs/`.
+This repository is the five-set backend. The primary documentation lives in `docs/`.
 
 ## Key documentation
 
@@ -282,3 +282,4 @@ START_HERE.md (you are here)
 
 **Everything is ready. Let's build this! 🎯**
 Design decisions and PR summaries from past work are archived in `docs/history/`.
+

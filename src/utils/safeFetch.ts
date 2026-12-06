@@ -184,7 +184,7 @@ function fetchOnce(
         path: url.pathname + url.search,
         method: 'GET',
         servername: net.isIP(url.hostname) ? undefined : url.hostname,
-        headers: injectTraceHeaders({ 'user-agent': 'scout-off-evidence-fetcher', accept: '*/*' }),
+        headers: injectTraceHeaders({ 'user-agent': 'five-set-evidence-fetcher', accept: '*/*' }),
         // Pin the connection to the address we validated (defeats DNS rebinding).
         lookup: ((
           _host: string,
@@ -359,3 +359,4 @@ function isPlainText(buf: Buffer): boolean {
   if (/^<(!doctype|html|head|body|script|svg|\?xml)/.test(head)) return false;
   return Buffer.from(buf.toString('utf8'), 'utf8').equals(buf);
 }
+

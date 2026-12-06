@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the ScoutOff backend are documented in this file.
+All notable changes to the FiveSet backend are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0] - 2026-07-27
 
-Baseline release of the ScoutOff backend as documented in
+Baseline release of the FiveSet backend as documented in
 [`docs/history/`](docs/history/) and [`CHANGES.md`](CHANGES.md).
 
 ### Added
@@ -43,5 +43,6 @@ Baseline release of the ScoutOff backend as documented in
 - GraphQL endpoint, webhooks with dead-letter handling, background jobs,
   rate limiting, audit log, metrics and readiness checks.
 
-[Unreleased]: https://github.com/scout-off/scout-off-backend/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/scout-off/scout-off-backend/releases/tag/v1.0.0
+[Unreleased]: https://github.com/five-set/five-set-backend/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/five-set/five-set-backend/releases/tag/v1.0.0
+

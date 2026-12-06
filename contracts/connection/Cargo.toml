@@ -9,7 +9,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 soroban-sdk = { workspace = true }
-scout-off-shared = { path = "../shared" }
+five-set-shared = { path = "../shared" }
 
 [target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
@@ -17,3 +17,4 @@ register = { path = "../register" }
 subscription = { path = "../subscription" }
 progress = { path = "../progress" }
 proptest = { workspace = true }
+

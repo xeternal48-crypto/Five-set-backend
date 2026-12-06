@@ -376,8 +376,8 @@ const ENV_LOG_LEVEL: Record<NodeEnv, LogLevel> = {
 const DEFAULT_CORS_ORIGINS: Record<NodeEnv, string[]> = {
   development: ['*'],
   test: ['*'],
-  staging: ['https://staging.scoutoff.io'],
-  production: ['https://app.scoutoff.io', 'https://scoutoff.io'],
+  staging: ['https://staging.FiveSet.io'],
+  production: ['https://app.FiveSet.io', 'https://FiveSet.io'],
 };
 
 const rawCorsOrigins = process.env.CORS_ALLOWED_ORIGINS ?? process.env.ALLOWED_ORIGINS;
@@ -390,7 +390,7 @@ const corsAllowedOrigins =
     : DEFAULT_CORS_ORIGINS[nodeEnv];
 
 /**
- * Compile a wildcard CORS pattern entry (e.g. `https://*.scoutoff.app`) into
+ * Compile a wildcard CORS pattern entry (e.g. `https://*.FiveSet.app`) into
  * an anchored regular expression that:
  *   - matches the exact scheme (https:// only)
  *   - matches exactly one subdomain label (letters, digits, hyphens) by default
@@ -422,7 +422,7 @@ function compileCorsPattern(pattern: string): RegExp | null {
     return null;
   }
 
-  // The suffix must contain at least two labels (e.g. "scoutoff.app", not "*.app")
+  // The suffix must contain at least two labels (e.g. "FiveSet.app", not "*.app")
   // to prevent overly broad patterns that could match unrelated domains.
   // Strip optional port suffix before counting labels.
   const hostPart = suffix.split(':')[0];
@@ -439,7 +439,7 @@ function compileCorsPattern(pattern: string): RegExp | null {
   const escapedSuffix = suffix.replace(/\./g, '\\.').replace(/:/g, ':');
 
   // Single-label wildcard: [a-z0-9-]+ (one subdomain label, no dots).
-  // This prevents multi-level wildcard matches (e.g. evil.pr-1.scoutoff.app)
+  // This prevents multi-level wildcard matches (e.g. evil.pr-1.FiveSet.app)
   // unless the pattern uses **.
   const subdomainPattern = '[a-z0-9-]+';
 
@@ -677,7 +677,7 @@ const config = {
     }
     return raw as 'sqlite' | 'postgres';
   })(),
-  dbPath: process.env.DB_PATH ?? 'scout-off.db',
+  dbPath: process.env.DB_PATH ?? 'five-set.db',
   databaseUrl: readSecret('DATABASE_URL') ?? '',
   /** Optional comma-separated PostgreSQL read-replica URLs (DATABASE_READ_URLS). */
   databaseReadUrls: (process.env.DATABASE_READ_URLS ?? '')
@@ -1298,7 +1298,7 @@ const config = {
   /**
    * Tier divergence reconciliation job config (#1132).
    * Compares derived (off-chain) tier against stored progress_level and
-   * emits scout_off_tier_divergence_total + structured log per mismatch.
+   * emits five_set_tier_divergence_total + structured log per mismatch.
    *
    * TIER_DIVERGENCE_INTERVAL_MS  — how often to run (default: 5 min)
    * TIER_DIVERGENCE_SAMPLE_SIZE  — max players to check per run (default: 100)
@@ -2004,3 +2004,4 @@ export function isDevelopment(): boolean {
 export const API_PREFIX = process.env.API_PREFIX ?? '/api';
 export const API_V1_PREFIX = process.env.API_V1_PREFIX ?? '/api/v1';
 export const API_V2_PREFIX = process.env.API_V2_PREFIX ?? '/api/v2';
+

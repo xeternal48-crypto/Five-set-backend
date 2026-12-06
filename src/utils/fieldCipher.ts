@@ -24,8 +24,8 @@ export const FIELD_CIPHER_VERSION_V2 = 'v2';
 export type FieldCipherPurpose = 'webhook' | 'notes';
 
 const INSECURE_DEV_KEYS: Record<FieldCipherPurpose, Buffer> = {
-  webhook: crypto.createHash('sha256').update('scout-off-insecure-dev-only-webhook-key').digest(),
-  notes: crypto.createHash('sha256').update('scout-off-insecure-dev-only-notes-key').digest(),
+  webhook: crypto.createHash('sha256').update('five-set-insecure-dev-only-webhook-key').digest(),
+  notes: crypto.createHash('sha256').update('five-set-insecure-dev-only-notes-key').digest(),
 };
 
 const warnedInsecure: Partial<Record<FieldCipherPurpose, boolean>> = {};
@@ -231,3 +231,4 @@ export function assertFieldCipherKeysForProduction(): void {
     parseHexKey(config.notesEncryptionKey, 'NOTES_ENCRYPTION_KEY');
   }
 }
+

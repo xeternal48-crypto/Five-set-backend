@@ -3,7 +3,7 @@
 This runbook maps common incidents to their diagnosis steps and the exact
 commands to resolve them.
 
-> **Preferred tool for operator tasks: `scout-off-admin` CLI (issue #1823)**
+> **Preferred tool for operator tasks: `five-set-admin` CLI (issue #1823)**
 >
 > The CLI is built into the runtime image. Use it instead of raw `curl` or SQL
 > wherever possible — it uses the same service layer as the HTTP controllers,
@@ -41,7 +41,7 @@ Start every investigation with the health and metrics endpoints:
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /health`  | Process liveness, Stellar RPC reachability (`healthStatus.stellar`), DB probe (`healthStatus.db`)                                                                                                                                                                                                                                                                                                                                                              |
 | `GET /ready`   | Readiness: `ipfs`, `db`, `stellar` — returns `503`/`degraded` when any dependency is down                                                                                                                                                                                                                                                                                                                                                                      |
-| `GET /metrics` | Prometheus metrics: `indexer_ledger_lag`, `scout_off_indexer_last_success_timestamp_seconds`, `scout_off_indexer_poll_failures_total`, `scout_off_circuit_breaker_state`, `scout_off_circuit_breaker_transitions_total`, `http_requests_total`, `http_errors_total`, `db_query_duration_seconds`, `soroban_rpc_duration_seconds`, `webhook_delivery_total`, `scout_off_webhook_dead_letters_total`, `ip_reputation_blocked_total`, `sse_connections_active`, … |
+| `GET /metrics` | Prometheus metrics: `indexer_ledger_lag`, `five_set_indexer_last_success_timestamp_seconds`, `five_set_indexer_poll_failures_total`, `five_set_circuit_breaker_state`, `five_set_circuit_breaker_transitions_total`, `http_requests_total`, `http_errors_total`, `db_query_duration_seconds`, `soroban_rpc_duration_seconds`, `webhook_delivery_total`, `five_set_webhook_dead_letters_total`, `ip_reputation_blocked_total`, `sse_connections_active`, … |
 
 **`indexer_ledger_lag`** is the single most useful indexer signal: ledgers
 behind the chain tip after the last poll. It is exposed as
@@ -51,19 +51,19 @@ behind the chain tip after the last poll. It is exposed as
 `INDEXER_FINALITY_MARGIN` — default `10` ledgers —
 intentionally treats the tip as non-final); persistent three-figure lag is not.
 
-`scout_off_indexer_last_success_timestamp_seconds` is the Unix timestamp of the
+`five_set_indexer_last_success_timestamp_seconds` is the Unix timestamp of the
 last successful poll, including successful polls that found no events.
-`scout_off_indexer_poll_failures_total` counts failed polls since process start.
+`five_set_indexer_poll_failures_total` counts failed polls since process start.
 Alert when the indexer has not polled successfully for more than a minute:
 
 ```promql
-time() - scout_off_indexer_last_success_timestamp_seconds > 60
+time() - five_set_indexer_last_success_timestamp_seconds > 60
 ```
 
 Circuit breaker gauges use `0` for closed, `1` for half-open, and `2` for open.
-Inspect `scout_off_circuit_breaker_state{breaker="stellar"}` and
-`scout_off_circuit_breaker_state{breaker="ipfs"}` for current state;
-`scout_off_circuit_breaker_transitions_total{breaker,to}` counts transitions
+Inspect `five_set_circuit_breaker_state{breaker="stellar"}` and
+`five_set_circuit_breaker_state{breaker="ipfs"}` for current state;
+`five_set_circuit_breaker_transitions_total{breaker,to}` counts transitions
 by destination state.
 
 ## Prometheus alerts
@@ -76,12 +76,12 @@ tuned or disabled under `metrics.prometheusRule.rules.<name>`.
 
 | Alert                       | Signal                                                        | First response                                                                                                                                                                                                                                    |
 | --------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ScoutOffIndexerLagHigh`    | `indexer_ledger_lag > 100` for 10m                            | Check `GET /health` → `healthStatus.stellar` and the RPC provider. If RPC is healthy, check indexer poll errors and [replay](#targeted-replay-vs-full-reindex) the gap.                                                                           |
-| `ScoutOffWebhookDLQGrowing` | `sum(scout_off_webhook_dead_letters_total) > 100` for 15m     | Inspect `GET /api/admin/webhooks/dead-letters`, then [drain the dead-letter queue](#draining-the-dead-letter-queue). A permanently failing subscriber must be fixed or removed, not replayed forever.                                             |
-| `ScoutOffTierDivergence`    | `increase(scout_off_tier_divergence_total[1h]) > 0`           | A `milestone_approved` event was missed. Compare the player's milestones with the stored tier and run a [targeted replay](#targeted-replay-vs-full-reindex) over the approval range.                                                              |
-| `ScoutOffStuckPins`         | `stuck_pending_pins_count > 0` for 30m                        | Check `PINATA_API_KEY`/`PINATA_SECRET` and Pinata status. Pending pins past their retry budget need a manual retry once IPFS is reachable (see [docs/ipfs-pinata-gateway.md](ipfs-pinata-gateway.md)).                                            |
-| `ScoutOffHigh5xxRate`       | 5xx ratio > 5% for 5m                                         | Check `http_errors_total{range="5xx"}` by route, the structured error logs (with `X-Correlation-ID`), `/health` and `/ready`. Most 5xx bursts are a dependency outage (RPC, DB, IPFS) or a bad deploy — roll back if the rate started at rollout. |
-| `ScoutOffNotReady`          | pod unready for 10m (kube-state-metrics; disabled by default) | `GET /ready` on the pod: `db`, `ipfs` or `stellar` is failing. Readiness also fails while the pod is draining, so check whether a rollout is in progress before restarting anything.                                                              |
+| `FiveSetIndexerLagHigh`    | `indexer_ledger_lag > 100` for 10m                            | Check `GET /health` → `healthStatus.stellar` and the RPC provider. If RPC is healthy, check indexer poll errors and [replay](#targeted-replay-vs-full-reindex) the gap.                                                                           |
+| `FiveSetWebhookDLQGrowing` | `sum(five_set_webhook_dead_letters_total) > 100` for 15m     | Inspect `GET /api/admin/webhooks/dead-letters`, then [drain the dead-letter queue](#draining-the-dead-letter-queue). A permanently failing subscriber must be fixed or removed, not replayed forever.                                             |
+| `FiveSetTierDivergence`    | `increase(five_set_tier_divergence_total[1h]) > 0`           | A `milestone_approved` event was missed. Compare the player's milestones with the stored tier and run a [targeted replay](#targeted-replay-vs-full-reindex) over the approval range.                                                              |
+| `FiveSetStuckPins`         | `stuck_pending_pins_count > 0` for 30m                        | Check `PINATA_API_KEY`/`PINATA_SECRET` and Pinata status. Pending pins past their retry budget need a manual retry once IPFS is reachable (see [docs/ipfs-pinata-gateway.md](ipfs-pinata-gateway.md)).                                            |
+| `FiveSetHigh5xxRate`       | 5xx ratio > 5% for 5m                                         | Check `http_errors_total{range="5xx"}` by route, the structured error logs (with `X-Correlation-ID`), `/health` and `/ready`. Most 5xx bursts are a dependency outage (RPC, DB, IPFS) or a bad deploy — roll back if the rate started at rollout. |
+| `FiveSetNotReady`          | pod unready for 10m (kube-state-metrics; disabled by default) | `GET /ready` on the pod: `db`, `ipfs` or `stellar` is failing. Readiness also fails while the pod is draining, so check whether a rollout is in progress before restarting anything.                                                              |
 
 To silence or retune an alert during an incident, change its `enabled`,
 `threshold`, `for` or `severity` under `metrics.prometheusRule.rules` and run
@@ -183,7 +183,7 @@ node scripts/backfill.js --backfill 4520000
 ## Draining the dead-letter queue
 
 Webhook deliveries that exhaust their retries land in the dead-letter queue
-(`webhook_dead_letters`). Watch `scout_off_webhook_dead_letters_total` on
+(`webhook_dead_letters`). Watch `five_set_webhook_dead_letters_total` on
 `/metrics` and the critical log `webhook_dead_letter_threshold_crossed` (see
 [docs/webhooks.md](webhooks.md#alerting-and-metrics-1131)) — the log line names
 the top culprit subscriptions.
@@ -296,7 +296,7 @@ curl -X POST -H "Authorization: Bearer $ADMIN_JWT" \
 
 ## Tier divergence alert (#1132)
 
-**Symptom:** `scout_off_tier_divergence_total` in `GET /metrics` is non-zero or
+**Symptom:** `five_set_tier_divergence_total` in `GET /metrics` is non-zero or
 growing. Scouts may see stale progress tiers for one or more players.
 
 **Cause:** The indexer missed one or more `milestone_approved` events. The
@@ -307,7 +307,7 @@ matches the stored `progress_level`.
 
 ```bash
 # 1. Check the current mismatch count
-curl -s http://localhost:4000/metrics | grep scout_off_tier_divergence
+curl -s http://localhost:4000/metrics | grep five_set_tier_divergence
 
 # 2. Find which players are affected in the structured logs
 # Look for entries with msg "tier-divergence mismatch detected"
@@ -326,7 +326,7 @@ curl -X POST http://localhost:4000/api/admin/reindex \
   -H "Authorization: Bearer <ADMIN_JWT>"
 ```
 
-After reindexing completes, `scout_off_tier_divergence_total` should stop
+After reindexing completes, `five_set_tier_divergence_total` should stop
 growing and the next reconciliation pass (every `TIER_DIVERGENCE_INTERVAL_MS`,
 default 5 min) should log zero mismatches.
 
@@ -502,8 +502,8 @@ checkpoint is needed. The verifier checks the latest archive and live suffix;
 for a historical compliance audit also verify every retained archive digest and
 replay its rows in checkpoint order, including previous-hash links.
 
-`scout_off_retention_rows_deleted_total{table}` counts successful deletions since
-process start, and `scout_off_retention_last_run_timestamp_seconds{table}` records
+`five_set_retention_rows_deleted_total{table}` counts successful deletions since
+process start, and `five_set_retention_last_run_timestamp_seconds{table}` records
 the last successful sweep. A bounded sweep can leave a backlog; monitor these
 alongside dry-run candidate counts and tune batch budget, pause or schedule.
 The scheduler logs and surfaces failures without pruning unarchived audit rows.
@@ -512,3 +512,4 @@ retention before closing the DB. Restore a failed export cleanup's job metadata
 only if its archive still exists; expired files removed before a transaction
 rollback may already be gone. See [data privacy](data-privacy.md) for erasure,
 rollup identity and archive handling.
+

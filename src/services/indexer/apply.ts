@@ -56,7 +56,7 @@ import { fetchIndexerEvents } from './fetch';
 import { broadcastIndexedEvent, dispatchIndexerWebhooks, type WebhookEvent } from './dispatch';
 import { setIndexerLedgerLag, markIndexerSuccess, incrementIndexerPollFailures } from './state';
 
-const tracer = trace.getTracer('scout-off-backend');
+const tracer = trace.getTracer('five-set-backend');
 
 // Lazy import cache service to avoid circular dependency
 function getCache() {
@@ -427,7 +427,7 @@ export async function indexEvents(): Promise<void> {
             }
           },
           span,
-          { 'stellar.ledger': event.ledger, 'scoutoff.event_type': type },
+          { 'stellar.ledger': event.ledger, 'FiveSet.event_type': type },
         );
 
         return outcome;
@@ -486,7 +486,7 @@ export async function indexEvents(): Promise<void> {
                 span,
                 {
                   'stellar.ledger': event.ledger,
-                  'scoutoff.event_type': normalizeSorobanEvent(event.raw).type,
+                  'FiveSet.event_type': normalizeSorobanEvent(event.raw).type,
                 },
               );
             } catch (err) {
@@ -656,3 +656,4 @@ export async function replayUnprocessedEvent(
   );
   return { status: 'applied' };
 }
+

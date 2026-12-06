@@ -69,8 +69,8 @@ const isWindows = process.platform === 'win32';
   let backupDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'scout-off-backup-'));
-    dbPath = path.join(tmpDir, 'scout-off.db');
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'five-set-backup-'));
+    dbPath = path.join(tmpDir, 'five-set.db');
     backupDir = path.join(tmpDir, 'backups');
     createTestDatabase(dbPath);
   });
@@ -207,3 +207,4 @@ const isWindows = process.platform === 'win32';
     expect(fs.readFileSync(countsPath, 'utf8')).toContain('players=0');
   });
 });
+

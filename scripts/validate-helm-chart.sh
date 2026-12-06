@@ -34,8 +34,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-CHART_DIR="${REPO_ROOT}/helm/scout-off-backend"
-RELEASE="scout-off-backend-chart-test"
+CHART_DIR="${REPO_ROOT}/helm/five-set-backend"
+RELEASE="five-set-backend-chart-test"
 
 fail() {
   echo "[validate-helm-chart] FAIL: $*" >&2
@@ -103,9 +103,9 @@ pass "default DB_DRIVER renders as sqlite"
 
 # The default image must match where CI publishes (ghcr.io/<owner>/<repo>).
 default_image=$(grep -m1 'image:' <<<"${out}" | awk '{print $2}' | tr -d '"')
-[[ "${default_image}" == ghcr.io/scout-off/* ]] \
-  || fail "default image repository is '${default_image}', expected it to start with ghcr.io/scout-off/"
-pass "default image repository starts with ghcr.io/scout-off/"
+[[ "${default_image}" == ghcr.io/five-set/* ]] \
+  || fail "default image repository is '${default_image}', expected it to start with ghcr.io/five-set/"
+pass "default image repository starts with ghcr.io/five-set/"
 
 grep -q 'kind: NetworkPolicy' <<<"${out}" || fail "default NetworkPolicy is not rendered"
 grep -q 'readOnlyRootFilesystem: true' <<<"${out}" \
@@ -172,8 +172,8 @@ if grep -q "WARNING: DB_DRIVER=sqlite" <<<"${notes}"; then
 fi
 pass "postgres + HPA enabled renders HPA without warning"
 
-out=$(render --set dataVolume.persistentVolumeClaim=scout-off-data)
-grep -q 'claimName: "scout-off-data"' <<<"${out}" \
+out=$(render --set dataVolume.persistentVolumeClaim=five-set-data)
+grep -q 'claimName: "five-set-data"' <<<"${out}" \
   || fail "dataVolume.persistentVolumeClaim override was not applied"
 if grep -q 'emptyDir: {}' <<<"${out}"; then
   fail "emptyDir rendered despite configured data PVC"
@@ -198,7 +198,7 @@ monitoring_out=$(render \
   --set metrics.serviceMonitor.bearerTokenSecret.name=metrics-token \
   --set metrics.serviceMonitor.bearerTokenSecret.key=token \
   --set metrics.prometheusRule.rules.indexerLag.threshold=42 \
-  --set 'metrics.prometheusRule.extraRules[0].alert=ScoutOffCustomRule' \
+  --set 'metrics.prometheusRule.extraRules[0].alert=FiveSetCustomRule' \
   --set 'metrics.prometheusRule.extraRules[0].expr=up == 0')
 
 grep -q 'kind: ServiceMonitor' <<<"${monitoring_out}" \
@@ -213,21 +213,21 @@ grep -q 'name: metrics-token' <<<"${monitoring_out}" \
   || fail "ServiceMonitor bearerTokenSecret was not rendered"
 
 for alert in \
-  ScoutOffIndexerLagHigh \
-  ScoutOffWebhookDLQGrowing \
-  ScoutOffTierDivergence \
-  ScoutOffStuckPins \
-  ScoutOffHigh5xxRate \
-  ScoutOffCustomRule; do
+  FiveSetIndexerLagHigh \
+  FiveSetWebhookDLQGrowing \
+  FiveSetTierDivergence \
+  FiveSetStuckPins \
+  FiveSetHigh5xxRate \
+  FiveSetCustomRule; do
   grep -q "alert: ${alert}" <<<"${monitoring_out}" \
     || fail "expected alert ${alert} is missing from the rendered PrometheusRule"
 done
 
 grep -q 'indexer_ledger_lag > 42' <<<"${monitoring_out}" \
   || fail "configurable indexer-lag threshold was not applied"
-grep -q 'scout_off_webhook_dead_letters_total' <<<"${monitoring_out}" \
+grep -q 'five_set_webhook_dead_letters_total' <<<"${monitoring_out}" \
   || fail "webhook DLQ alert does not reference the exported metric"
-grep -q 'scout_off_tier_divergence_total' <<<"${monitoring_out}" \
+grep -q 'five_set_tier_divergence_total' <<<"${monitoring_out}" \
   || fail "tier-divergence alert does not reference the exported metric"
 grep -q 'stuck_pending_pins_count' <<<"${monitoring_out}" \
   || fail "stuck-pins alert does not reference the exported metric"
@@ -235,8 +235,8 @@ grep -q 'http_errors_total{range="5xx"}' <<<"${monitoring_out}" \
   || fail "5xx-rate alert does not reference the exported error metric"
 
 # NotReady requires kube-state-metrics and must stay opt-in.
-if grep -q 'alert: ScoutOffNotReady' <<<"${monitoring_out}"; then
-  fail "ScoutOffNotReady rendered despite being disabled by default"
+if grep -q 'alert: FiveSetNotReady' <<<"${monitoring_out}"; then
+  fail "FiveSetNotReady rendered despite being disabled by default"
 fi
 pass "monitoring resources and alerts render correctly when enabled"
 
@@ -264,3 +264,4 @@ else
 fi
 
 echo "[validate-helm-chart] All Helm chart consistency checks passed."
+

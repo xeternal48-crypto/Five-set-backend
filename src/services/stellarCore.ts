@@ -17,7 +17,7 @@ import { getRequestSignal } from '../utils/requestContext';
 import { RetryingCircuitBreaker } from '../utils/circuitBreaker';
 import { getPlayerById } from '../db';
 
-const tracer = trace.getTracer('scout-off-backend');
+const tracer = trace.getTracer('five-set-backend');
 
 const rawServer = new rpc.Server(config.sorobanRpcUrl, {
   allowHttp: config.sorobanRpcUrl.startsWith('http://'),
@@ -331,3 +331,4 @@ export async function queryOnChainPlayerId(wallet: string): Promise<string | nul
   const playerId = scValToNative(retval);
   return playerId === null || playerId === undefined ? null : String(playerId);
 }
+

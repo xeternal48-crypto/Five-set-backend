@@ -4,7 +4,7 @@ import path from 'path';
 /**
  * #1567 — the chart's default render must leave the application's own defaults
  * unchanged. Every numeric `parseNumericEnv` default in `src/config.ts` that is
- * also present in `helm/scout-off-backend/values.yaml` must match it exactly.
+ * also present in `helm/five-set-backend/values.yaml` must match it exactly.
  *
  * Empty values are intentional: the ConfigMap template skips them so the app
  * falls back to `config.ts` (used for computed defaults such as
@@ -14,7 +14,7 @@ import path from 'path';
 const ROOT = path.join(__dirname, '../..');
 
 function valuesEnv(): Map<string, string> {
-  const source = fs.readFileSync(path.join(ROOT, 'helm/scout-off-backend/values.yaml'), 'utf-8');
+  const source = fs.readFileSync(path.join(ROOT, 'helm/five-set-backend/values.yaml'), 'utf-8');
   const envBlock = source.split(/^env:\s*$/m)[1]?.split(/^\S/m)[0] ?? '';
   const entries = new Map<string, string>();
   for (const match of envBlock.matchAll(/^ {2}([A-Z][A-Z0-9_]*):\s*"?([^"\n]*)"?$/gm)) {
@@ -59,3 +59,4 @@ describe('Helm env defaults match the application defaults (#1567)', () => {
     }
   });
 });
+

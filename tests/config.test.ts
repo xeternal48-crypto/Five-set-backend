@@ -775,7 +775,7 @@ describe('config .env loading', () => {
     const os = require('os') as typeof import('os');
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const path = require('path') as typeof import('path');
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'scout-off-dotenv-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'five-set-dotenv-'));
     fs.writeFileSync(path.join(tmpDir, '.env'), `${PROBE}=from-dotenv\n`);
     cwdSpy = jest.spyOn(process, 'cwd').mockReturnValue(tmpDir);
     infoSpy = jest.spyOn(console, 'info').mockImplementation(() => {});
@@ -1234,3 +1234,4 @@ describe('central metrics and API docs config (#1832, #1834)', () => {
     await expect(import('../src/config')).rejects.toThrow(name);
   });
 });
+

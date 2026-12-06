@@ -39,12 +39,12 @@ revised timeline to the reporter within the original response window.
 
 **Do NOT open a public GitHub Issue for security vulnerabilities.** GitHub
 Issues are publicly visible — posting exploit details before a fix is deployed
-puts all ScoutOff users at risk.
+puts all FiveSet users at risk.
 
 ### Private Disclosure Process
 
 1. **Email the maintainers** at the address listed on the
-   [ScoutOff GitHub profile](https://github.com/scout-off) or in the repository's
+   [FiveSet GitHub profile](https://github.com/five-set) or in the repository's
    `package.json` `"author"` field.
 2. **Include the following in your report:**
    - A clear description of the vulnerability and the affected component.
@@ -101,7 +101,7 @@ for the full checklist.
 
 ## Acknowledgements
 
-We thank all responsible security researchers who help keep ScoutOff safe.
+We thank all responsible security researchers who help keep FiveSet safe.
 Reporters who follow this policy will be credited in the relevant release notes
 (unless they request anonymity).
 
@@ -122,16 +122,16 @@ job is allowed to run, so an image that was not produced by this repository's
 ### Verifying an image manually
 
 ```bash
-IMAGE=ghcr.io/scout-off/scout-off-backend
+IMAGE=ghcr.io/five-set/five-set-backend
 DIGEST=sha256:<digest>
 
 cosign verify \
-  --certificate-identity-regexp '^https://github.com/scout-off/scout-off-backend/\.github/workflows/deploy-mainnet\.yml@refs/heads/main$' \
+  --certificate-identity-regexp '^https://github.com/five-set/five-set-backend/\.github/workflows/deploy-mainnet\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   "${IMAGE}@${DIGEST}"
 
 cosign verify-attestation --type spdxjson \
-  --certificate-identity-regexp '^https://github.com/scout-off/scout-off-backend/\.github/workflows/deploy-mainnet\.yml@refs/heads/main$' \
+  --certificate-identity-regexp '^https://github.com/five-set/five-set-backend/\.github/workflows/deploy-mainnet\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   "${IMAGE}@${DIGEST}"
 ```
@@ -142,7 +142,7 @@ cosign verify-attestation --type spdxjson \
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
-  name: verify-scout-off-images
+  name: verify-five-set-images
 spec:
   validationFailureAction: Enforce
   background: false
@@ -152,21 +152,21 @@ spec:
         any:
           - resources:
               kinds: [Pod]
-              namespaces: [scout-off]
+              namespaces: [five-set]
       verifyImages:
         - imageReferences:
-            - 'ghcr.io/scout-off/scout-off-backend*'
+            - 'ghcr.io/five-set/five-set-backend*'
           attestors:
             - entries:
                 - keyless:
-                    subject: 'https://github.com/scout-off/scout-off-backend/.github/workflows/deploy-mainnet.yml@refs/heads/main'
+                    subject: 'https://github.com/five-set/five-set-backend/.github/workflows/deploy-mainnet.yml@refs/heads/main'
                     issuer: 'https://token.actions.githubusercontent.com'
           attestations:
             - predicateType: https://spdx.dev/Document
               attestors:
                 - entries:
                     - keyless:
-                        subject: 'https://github.com/scout-off/scout-off-backend/.github/workflows/deploy-mainnet.yml@refs/heads/main'
+                        subject: 'https://github.com/five-set/five-set-backend/.github/workflows/deploy-mainnet.yml@refs/heads/main'
                         issuer: 'https://token.actions.githubusercontent.com'
 ```
 
@@ -186,3 +186,4 @@ When a security incident or audit occurs, the platform provides a tamper-evident
 - Interpreting verification failures and remediation steps
 
 The audit log is designed for compliance workflows (SOC 2, GDPR incident response) and post-incident forensics.
+

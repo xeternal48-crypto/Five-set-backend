@@ -14,7 +14,7 @@ import {
 } from './stellarCore';
 import { extractContractErrorCode } from '../utils/contractErrors';
 
-const tracer = trace.getTracer('scout-off-backend');
+const tracer = trace.getTracer('five-set-backend');
 
 export async function submitContactPayment(
   scoutWallet: string,
@@ -260,7 +260,7 @@ export interface SubscriptionResult {
  * Matches a missing/expired classic Stellar trustline in a simulation/result
  * error string. The contract's payment token may be a Stellar Asset Contract
  * wrapping a classic asset, whose trustline errors surface as diagnostic text
- * rather than a scout_off_shared::errors::Error code, so — like
+ * rather than a five_set_shared::errors::Error code, so — like
  * isContractPausedError() above — this is a best-effort message match rather
  * than a numbered contract error.
  */
@@ -734,3 +734,4 @@ export async function cancelSubscriptionOnChain(
     }
   });
 }
+

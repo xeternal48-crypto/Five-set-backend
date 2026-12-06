@@ -143,29 +143,29 @@ The indexer lag and poll health are exposed via `/metrics`:
 indexer_ledger_lag
 
 # Unix timestamp of the last successful indexer poll (0 = never polled successfully)
-# Alert expression: time() - scout_off_indexer_last_success_timestamp_seconds > 60
-scout_off_indexer_last_success_timestamp_seconds
+# Alert expression: time() - five_set_indexer_last_success_timestamp_seconds > 60
+five_set_indexer_last_success_timestamp_seconds
 
 # Lifetime count of indexer poll failures
-scout_off_indexer_poll_failures_total
+five_set_indexer_poll_failures_total
 
 # Circuit breaker states (0=closed, 1=half-open, 2=open)
-scout_off_circuit_breaker_state{breaker="stellar"}
-scout_off_circuit_breaker_state{breaker="ipfs"}
+five_set_circuit_breaker_state{breaker="stellar"}
+five_set_circuit_breaker_state{breaker="ipfs"}
 
 # Circuit breaker transitions (useful for alerting on repeated trips)
-scout_off_circuit_breaker_transitions_total{breaker="stellar",to="open"}
-scout_off_circuit_breaker_transitions_total{breaker="ipfs",to="open"}
+five_set_circuit_breaker_transitions_total{breaker="stellar",to="open"}
+five_set_circuit_breaker_transitions_total{breaker="ipfs",to="open"}
 ```
 
 ### Suggested Alert Expressions
 
 ```promql
 # Indexer has not polled successfully in the last 60 seconds
-time() - scout_off_indexer_last_success_timestamp_seconds > 60
+time() - five_set_indexer_last_success_timestamp_seconds > 60
 
 # Stellar or IPFS circuit breaker is open
-scout_off_circuit_breaker_state > 1
+five_set_circuit_breaker_state > 1
 ```
 
 ## Troubleshooting
@@ -344,7 +344,7 @@ The indexer lag is also exposed via the `/metrics` endpoint as a gauge metric. Y
 indexer_ledger_lag
 
 # Readiness status (derived from HTTP response)
-up{job="scout-off-backend", probe="readiness"}
+up{job="five-set-backend", probe="readiness"}
 ```
 
 ## Troubleshooting
@@ -398,3 +398,4 @@ The indexer lag check works alongside these existing indexer configuration optio
 - Readiness check: `src/app.ts` `checkReadiness()` function
 - Configuration: `src/config.ts` `readinessMaxLag` and `readinessGracePeriodMs`
 - Tests: `tests/routes/health.test.ts` covers lagging, caught-up, and grace-period states
+

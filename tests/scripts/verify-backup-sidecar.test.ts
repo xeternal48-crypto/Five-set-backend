@@ -103,8 +103,8 @@ function makeStubCli(
   let backupPath: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'scout-off-717-'));
-    dbPath = path.join(tmpDir, 'scout-off.db');
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'five-set-717-'));
+    dbPath = path.join(tmpDir, 'five-set.db');
     backupDir = path.join(tmpDir, 'backups');
     createTestDatabase(dbPath);
 
@@ -151,7 +151,7 @@ function makeStubCli(
       'RequestError: send request failed — connection refused',
     );
 
-    const fakeS3Sidecar = 's3://my-bucket/backups/scout-off-20250101T000000Z.db.counts';
+    const fakeS3Sidecar = 's3://my-bucket/backups/five-set-20250101T000000Z.db.counts';
 
     const { stderr, stdout } = runScriptExpectFailure(VERIFY_SCRIPT, [backupPath], {
       COUNTS_FILE: fakeS3Sidecar,
@@ -176,7 +176,7 @@ function makeStubCli(
       'An error occurred (NoSuchKey) when calling the CopyObject operation',
     );
 
-    const fakeS3Sidecar = 's3://my-bucket/backups/scout-off-old.db.counts';
+    const fakeS3Sidecar = 's3://my-bucket/backups/five-set-old.db.counts';
 
     // Should succeed — treats NoSuchKey as "sidecar absent, skip silently".
     const output = runScript(VERIFY_SCRIPT, [backupPath], {
@@ -194,7 +194,7 @@ function makeStubCli(
     // Stub `gsutil` to simulate a permission/network error.
     const stubPath = makeStubCli(binDir, 'gsutil', 1, 'AccessDeniedException: 403 Forbidden');
 
-    const fakeGCSSidecar = 'gs://my-bucket/backups/scout-off-20250101T000000Z.db.counts';
+    const fakeGCSSidecar = 'gs://my-bucket/backups/five-set-20250101T000000Z.db.counts';
 
     const { stderr, stdout } = runScriptExpectFailure(VERIFY_SCRIPT, [backupPath], {
       COUNTS_FILE: fakeGCSSidecar,
@@ -227,3 +227,4 @@ function makeStubCli(
     expect(output).toContain('Backup verification succeeded');
   });
 });
+

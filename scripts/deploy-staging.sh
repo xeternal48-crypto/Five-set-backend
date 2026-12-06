@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy ScoutOff backend on the target server using a blue-green strategy.
+# Deploy FiveSet backend on the target server using a blue-green strategy.
 # Invoked remotely by .github/workflows/deploy-staging.yml and
 # .github/workflows/deploy-mainnet.yml after the release tarball is uploaded
 # and extracted.
@@ -40,14 +40,14 @@ case "$ENVIRONMENT" in
   mainnet)
     BLUE_PORT=4002
     GREEN_PORT=4003
-    BLUE_PM2_NAME="scout-off-backend-mainnet-blue"
-    GREEN_PM2_NAME="scout-off-backend-mainnet-green"
+    BLUE_PM2_NAME="five-set-backend-mainnet-blue"
+    GREEN_PM2_NAME="five-set-backend-mainnet-green"
     ;;
   staging|*)
     BLUE_PORT=4000
     GREEN_PORT=4001
-    BLUE_PM2_NAME="scout-off-backend-blue"
-    GREEN_PM2_NAME="scout-off-backend-green"
+    BLUE_PM2_NAME="five-set-backend-blue"
+    GREEN_PM2_NAME="five-set-backend-green"
     ;;
 esac
 
@@ -60,11 +60,11 @@ ACTIVE_SLOT=$(cat "$SLOT_FILE")
 flip_traffic() {
   local target_slot=$1
   local target_port=$2
-  local nginx_conf="/etc/nginx/conf.d/scout-off-${ENVIRONMENT}-upstream.conf"
+  local nginx_conf="/etc/nginx/conf.d/five-set-${ENVIRONMENT}-upstream.conf"
 
   echo "Flipping traffic to $target_slot (Port $target_port) [$ENVIRONMENT]..."
   if [ -d "/etc/nginx/conf.d" ]; then
-    echo "upstream scout_off_${ENVIRONMENT}_backend { server 127.0.0.1:${target_port}; }" | sudo tee "$nginx_conf" > /dev/null
+    echo "upstream five_set_${ENVIRONMENT}_backend { server 127.0.0.1:${target_port}; }" | sudo tee "$nginx_conf" > /dev/null
     sudo systemctl reload nginx
     echo "Nginx reloaded successfully."
   else
@@ -147,3 +147,4 @@ fi
 flip_traffic "$IDLE_SLOT" "$IDLE_PORT"
 
 echo "[$ENVIRONMENT] Deploy complete. Active slot is now $IDLE_SLOT (Port $IDLE_PORT)."
+

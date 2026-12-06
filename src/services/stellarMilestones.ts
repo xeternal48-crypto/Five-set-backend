@@ -16,7 +16,7 @@ import {
   server,
 } from './stellarCore';
 
-const tracer = trace.getTracer('scout-off-backend');
+const tracer = trace.getTracer('five-set-backend');
 
 export interface OnChainMilestone {
   milestoneId: string;
@@ -237,3 +237,4 @@ export async function queryMilestones(
     }
   });
 }
+

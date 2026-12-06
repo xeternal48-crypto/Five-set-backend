@@ -10,7 +10,7 @@ import {
 } from './stellarCore';
 import { extractContractErrorCode } from '../utils/contractErrors';
 
-const tracer = trace.getTracer('scout-off-backend');
+const tracer = trace.getTracer('five-set-backend');
 
 export interface UpdatePlatformFeeResult {
   transactionId: string;
@@ -662,3 +662,4 @@ export async function changeContractRole(
     'NETWORK_ERROR',
   );
 }
+

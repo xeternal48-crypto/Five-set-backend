@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * scout-off-admin — Operator CLI for common maintenance tasks.
+ * five-set-admin — Operator CLI for common maintenance tasks.
  *
  * Issue #1823: replaces raw curl + SQL runbook steps with a typed CLI that:
  *   - calls the same service layer used by HTTP controllers (no duplicated logic)
@@ -449,7 +449,7 @@ async function cmdMigrate(
 
 function usage(): void {
   process.stdout.write(`
-scout-off-admin — ScoutOff operator CLI
+five-set-admin — FiveSet operator CLI
 
 Usage:
   node dist/cli/index.js <command> <sub-command> [args] [options]
@@ -564,3 +564,4 @@ main().catch((e) => {
   process.stderr.write(`Fatal: ${e instanceof Error ? e.message : String(e)}\n`);
   process.exit(1);
 });
+

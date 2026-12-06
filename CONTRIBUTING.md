@@ -1,4 +1,4 @@
-# Contributing to ScoutOff Backend
+# Contributing to FiveSet Backend
 
 Welcome! This guide covers contribution workflows, code standards, and critical security practices including dependency management. All participants are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -37,8 +37,8 @@ Welcome! This guide covers contribution workflows, code standards, and critical 
 1. **Fork and Clone**
 
    ```bash
-   git clone https://github.com/scout-off/scout-off-backend.git
-   cd scout-off-backend
+   git clone https://github.com/five-set/five-set-backend.git
+   cd five-set-backend
    # Pick up the correct Node version automatically (nvm/fnm/asdf)
    nvm use   # or: fnm use
    npm install
@@ -131,7 +131,7 @@ npm run seed
 npx ts-node --project tsconfig.scripts.json scripts/seed.ts
 ```
 
-This connects to the database at `DB_PATH` (default: `scout-off.db`),
+This connects to the database at `DB_PATH` (default: `five-set.db`),
 runs any pending migrations, and inserts the sample rows described below.
 
 ### What gets seeded
@@ -204,7 +204,7 @@ To start from a clean slate, delete the SQLite database file and re-run
 the seed:
 
 ```bash
-rm scout-off.db   # or whatever DB_PATH points at in your .env
+rm five-set.db   # or whatever DB_PATH points at in your .env
 npm run seed
 ```
 
@@ -679,7 +679,7 @@ Instead:
 
 Every GitHub issue should be labelled at creation time so maintainers can triage
 and route it instantly. This section is the single source of truth for the label
-taxonomy used across the ScoutOff backend repository.
+taxonomy used across the FiveSet backend repository.
 
 > **Cross-reference:** The README's [Issue Categories](README.md#issue-categories)
 > and [Priority Levels](README.md#priority-levels) tables summarise the same
@@ -791,7 +791,7 @@ We track ~125 active issues. Use these guidelines to help us prioritize efficien
 ### How to File a High-Quality Issue
 
 1. **Search Existing Issues First**  
-   Avoid duplicates: https://github.com/scout-off/scout-off-backend/issues
+   Avoid duplicates: https://github.com/five-set/five-set-backend/issues
 
 2. **Use a Clear Title**  
    ✅ _"Auth token expires before subscription ends"_  
@@ -849,11 +849,12 @@ consistent detail.
 
 ## Acknowledgments
 
-ScoutOff is part of the Drips funding wave program. Funded contributors receive support through the Drips platform. Visit [drips.network](https://drips.network) to learn about opportunities and register your interest.
+FiveSet is part of the Drips funding wave program. Funded contributors receive support through the Drips platform. Visit [drips.network](https://drips.network) to learn about opportunities and register your interest.
 
 ---
 
-**Thank you for contributing to ScoutOff!** Your work helps connect talented footballers with opportunities. 🙌
+**Thank you for contributing to FiveSet!** Your work helps connect talented footballers with opportunities. 🙌
 
 SHA: 22d84cc3bd4ad4e2b033604e4dfc3ac8ee365919
 MATCH: True
+

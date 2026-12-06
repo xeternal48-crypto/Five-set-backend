@@ -3,10 +3,10 @@
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: {{ include "scout-off-backend.fullname" . }}
+  name: {{ include "five-set-backend.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "scout-off-backend.labels" . | nindent 4 }}
+    {{- include "five-set-backend.labels" . | nindent 4 }}
     {{- with $sm.additionalLabels }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
@@ -14,7 +14,7 @@ spec:
   # Selects the chart's Service (same selector labels as the Deployment).
   selector:
     matchLabels:
-      {{- include "scout-off-backend.selectorLabels" . | nindent 6 }}
+      {{- include "five-set-backend.selectorLabels" . | nindent 6 }}
   namespaceSelector:
     matchNames:
       - {{ .Release.Namespace }}
@@ -39,3 +39,4 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
 {{- end }}
+

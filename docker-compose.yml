@@ -7,8 +7,8 @@ services:
         GIT_COMMIT: ${GIT_COMMIT:-unknown}
         VERSION: ${VERSION:-1.0.0}
         BUILD_DATE: ${BUILD_DATE:-}
-    image: scout-off-backend:local
-    container_name: scout-off-backend
+    image: five-set-backend:local
+    container_name: five-set-backend
     restart: unless-stopped
     ports:
       - '${PORT:-4000}:4000'
@@ -60,7 +60,7 @@ services:
 
       # ── Database ──────────────────────────────────────────────────
       # Mapped to the named volume mount point set in the Dockerfile
-      DB_PATH: /data/scout-off.db
+      DB_PATH: /data/five-set.db
 
       # ── IPFS / Pinata (optional in development) ───────────────────
       PINATA_API_KEY: ''
@@ -133,7 +133,7 @@ services:
   # production Redis version together, then re-run the test suite.
   redis:
     image: redis:7.4-alpine
-    container_name: scout-off-redis
+    container_name: five-set-redis
     restart: unless-stopped
     expose:
       - '6379'
@@ -167,7 +167,7 @@ services:
     # `latest` tag is used by scripts/soroban-sandbox/docker-compose.yml and the
     # nightly Soroban E2E workflow, so both stay in step.
     image: stellar/quickstart:latest
-    container_name: scout-off-stellar
+    container_name: five-set-stellar
     # The image is published for linux/amd64 only; on arm64 hosts (Apple
     # silicon) Docker Desktop runs it through emulation.
     platform: linux/amd64
@@ -203,18 +203,18 @@ services:
   # production PostgreSQL version together, then re-run the test suite.
   postgres:
     image: postgres:16.4-alpine
-    container_name: scout-off-postgres
+    container_name: five-set-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: scout_user
       POSTGRES_PASSWORD: scout_password
-      POSTGRES_DB: scout_off
+      POSTGRES_DB: five_set
     expose:
       - '5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U scout_user -d scout_off']
+      test: ['CMD-SHELL', 'pg_isready -U scout_user -d five_set']
       interval: 5s
       timeout: 5s
       retries: 5
@@ -224,3 +224,4 @@ volumes:
   scout_db:
   # PostgreSQL data volume
   postgres_data:
+

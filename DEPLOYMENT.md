@@ -1,4 +1,4 @@
-# Deployment Notes — ScoutOff Backend
+# Deployment Notes — FiveSet Backend
 
 ## ⚠️ SQLite + Multi-Replica Deployments
 
@@ -8,7 +8,7 @@
 - **Data inconsistency**: each replica maintains its own independent database file, so writes on replica A are invisible to replica B
 - **Unpredictable SSE behaviour**: SSE streams are scoped to a single process, so clients connected to different replicas see different state
 
-The Helm chart defaults to autoscaling with `replicaCount ≥ 2` (see `charts/scout-off-backend/values.yaml`), which is incompatible with the default `DB_DRIVER=sqlite` setting.
+The Helm chart defaults to autoscaling with `replicaCount ≥ 2` (see `charts/five-set-backend/values.yaml`), which is incompatible with the default `DB_DRIVER=sqlite` setting.
 
 ### Fix
 
@@ -16,7 +16,7 @@ To run multi-replica deployments, set in your `.env` or Helm values:
 
 ```env
 DB_DRIVER=postgres
-DATABASE_URL=postgresql://user:password@host:5432/scoutoff
+DATABASE_URL=postgresql://user:password@host:5432/FiveSet
 ```
 
 This mismatch will be enforced by a startup check in a future release; for now it is a critical configuration trap that every operator must be aware of.
@@ -76,7 +76,7 @@ To ensure the database is migrated **before** the application pod starts, use an
 # init container variant (in the Deployment pod spec)
 initContainers:
   - name: migrate
-    image: scout-off-backend:latest
+    image: five-set-backend:latest
     command:
       - /bin/sh
       - -c
@@ -95,14 +95,14 @@ Or as a separate **pre-deploy Kubernetes Job**:
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: scout-off-migrate
+  name: five-set-migrate
 spec:
   template:
     spec:
-      serviceAccountName: scout-off-backend
+      serviceAccountName: five-set-backend
       containers:
         - name: migrate
-          image: scout-off-backend:latest
+          image: five-set-backend:latest
           command:
             - /bin/sh
             - -c
@@ -117,7 +117,7 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: scout-off-secrets
+                  name: five-set-secrets
                   key: DATABASE_URL
           resources:
             limits:
@@ -224,7 +224,7 @@ The sandbox can be started with `scripts/soroban-sandbox` (see [scripts/soroban-
 | `NETWORK`                                   | ✅                                     | `testnet`, `mainnet`, `futurenet`, or `standalone` (see below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `PINATA_API_KEY` / `PINATA_SECRET`          | ✅                                     | IPFS upload credentials                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `DB_DRIVER`                                 | —                                      | Database driver: `sqlite` (default) or `postgres`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `DB_PATH`                                   | —                                      | SQLite file path (default: `scout-off.db`); only used when `DB_DRIVER=sqlite`                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `DB_PATH`                                   | —                                      | SQLite file path (default: `five-set.db`); only used when `DB_DRIVER=sqlite`                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `DATABASE_URL`                              | — (required when `DB_DRIVER=postgres`) | PostgreSQL connection string, e.g. `postgresql://user:pass@host:5432/db`                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `SQLITE_BUSY_TIMEOUT_MS`                    | —                                      | SQLite lock-contention wait in milliseconds (default: `5000`; SQLite only)                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `DB_STATEMENT_TIMEOUT_MS`                   | —                                      | PostgreSQL server-side statement limit in milliseconds (default: `25000`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -243,7 +243,7 @@ The sandbox can be started with `scripts/soroban-sandbox` (see [scripts/soroban-
 | `ADMIN_WALLETS`                             | —                                      | Comma-separated list of admin wallet addresses (e.g., `GABC...,GDEF...`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `ADMIN_THRESHOLD`                           | —                                      | Number of admin signatures required for high-value operations (default: `1`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `ADMIN_ACTION_TTL_MS`                       | —                                      | TTL for pending admin multi-sig actions in milliseconds (default: `3600000` = 1 hour)                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `CORS_ALLOWED_ORIGINS`                      | —                                      | Comma-separated CORS allowed origins (defaults per env: `*` in dev, `https://staging.scoutoff.io` in staging, `https://app.scoutoff.io,https://scoutoff.io` in prod)                                                                                                                                                                                                                                                                                                                                                                        |
+| `CORS_ALLOWED_ORIGINS`                      | —                                      | Comma-separated CORS allowed origins (defaults per env: `*` in dev, `https://staging.FiveSet.io` in staging, `https://app.FiveSet.io,https://FiveSet.io` in prod)                                                                                                                                                                                                                                                                                                                                                                        |
 | `ADMIN_IP_ALLOWLIST`                        | —                                      | Comma-separated list of **IPv4** addresses/CIDR ranges allowed to reach admin endpoints (e.g. `192.168.1.0/24,10.0.0.1`). Unset/empty disables the check. IPv6 is not supported yet — any IPv6 client IP is rejected with 403 regardless of this setting (fail closed).                                                                                                                                                                                                                                                                     |
 | `RATE_LIMIT_ENABLED`                        | —                                      | Enable rate limiting (default: `true`). See [docs/rate-limiting.md](docs/rate-limiting.md).                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `RATE_LIMIT_WINDOW_MS`                      | —                                      | Rate limit window in milliseconds (default: `60000`). See [docs/rate-limiting.md](docs/rate-limiting.md).                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -298,10 +298,10 @@ METRICS_ALLOWED_CIDRS=10.0.0.0/8
 
 ### Kubernetes/Helm
 
-Add to your `scout-off-secrets` Secret:
+Add to your `five-set-secrets` Secret:
 
 ```bash
-kubectl create secret generic scout-off-secrets \
+kubectl create secret generic five-set-secrets \
   ... \
   --from-literal=METRICS_AUTH_TOKEN=your-secret-token \
   --namespace <your-namespace>
@@ -364,10 +364,10 @@ For mainnet, generate with a standard BIP-39-compatible tool instead of `--netwo
 
 ### Kubernetes
 
-Set it via the `scout-off-secrets` Secret alongside the other required keys:
+Set it via the `five-set-secrets` Secret alongside the other required keys:
 
 ```bash
-kubectl create secret generic scout-off-secrets \
+kubectl create secret generic five-set-secrets \
   ... \
   --from-literal=PLATFORM_SECRET_KEY=<stellar-secret-key-starting-with-S> \
   --namespace <your-namespace>
@@ -381,7 +381,7 @@ See [Platform Signing Keypairs](docs/secrets-rotation.md#3-platform-signing-keyp
 
 ## Multi-Contract Architecture
 
-ScoutOff deploys five separate Soroban contracts, each with its own on-chain address:
+FiveSet deploys five separate Soroban contracts, each with its own on-chain address:
 
 | Contract       | Env var                    | Purpose                                        |
 | -------------- | -------------------------- | ---------------------------------------------- |
@@ -482,7 +482,7 @@ preserving backward compatibility during staged migrations.
 
 ## Kubernetes / Helm Deployment
 
-The `helm/scout-off-backend/` directory contains a production-grade Helm 3 chart
+The `helm/five-set-backend/` directory contains a production-grade Helm 3 chart
 (API version `v2`) for deploying the backend to Kubernetes.
 
 ### Default topology: single-replica SQLite
@@ -501,13 +501,13 @@ ConfigMap), then upgrade:
 
 ```bash
 # 1. Add DATABASE_URL to the existing Secret (or re-create it):
-kubectl create secret generic scout-off-secrets \
+kubectl create secret generic five-set-secrets \
   ... \
   --from-literal=DATABASE_URL=postgresql://user:pass@host:5432/db \
   --dry-run=client -o yaml | kubectl apply -f - --namespace <your-namespace>
 
 # 2. Switch the driver and enable scaling:
-helm upgrade --install scout-off-backend ./helm/scout-off-backend \
+helm upgrade --install five-set-backend ./helm/five-set-backend \
   --set env.DB_DRIVER=postgres \
   --set replicaCount=3 \
   --set hpa.enabled=true
@@ -524,7 +524,7 @@ push.
 
 - Helm 3.x installed (`helm version`)
 - A Kubernetes cluster with `kubectl` configured
-- The `scout-off-secrets` Kubernetes Secret created in the target namespace
+- The `five-set-secrets` Kubernetes Secret created in the target namespace
   **before** the first `helm install` (see below)
 
 ### 1. Create the Kubernetes Secret
@@ -533,7 +533,7 @@ All sensitive env vars are sourced exclusively from a Kubernetes Secret — they
 are never stored in the ConfigMap or committed to source control.
 
 ```bash
-kubectl create secret generic scout-off-secrets \
+kubectl create secret generic five-set-secrets \
   --from-literal=JWT_SECRET=<min-32-char-random-string> \
   --from-literal=SEP10_SERVER_SECRET=<stellar-secret-key-starting-with-S> \
   --from-literal=PLATFORM_SECRET_KEY=<stellar-secret-key-starting-with-S> \
@@ -586,7 +586,7 @@ active access and refresh token. Use the dual-key window instead:
 
    ```bash
    # Capture the currently deployed secret, then create a new one
-   OLD_JWT_SECRET=$(kubectl get secret scout-off-secrets -n <ns> -o jsonpath='{.data.JWT_SECRET}' | base64 -d)
+   OLD_JWT_SECRET=$(kubectl get secret five-set-secrets -n <ns> -o jsonpath='{.data.JWT_SECRET}' | base64 -d)
    NEW_JWT_SECRET=$(openssl rand -hex 32)
    # Grace window must cover the longest-lived token (refresh TTL = 7 days)
    UNTIL=$(date -u -v+7d +%Y-%m-%dT%H:%M:%SZ)   # macOS; on Linux: date -u -d '+7 days' --iso-8601=seconds
@@ -595,14 +595,14 @@ active access and refresh token. Use the dual-key window instead:
 2. **Apply both secrets and redeploy**
 
    ```bash
-   kubectl create secret generic scout-off-secrets \
+   kubectl create secret generic five-set-secrets \
      --from-literal=CONTRACT_ID=<same-as-before> \
      --from-literal=JWT_SECRET="$NEW_JWT_SECRET" \
      --from-literal=JWT_SECRET_PREVIOUS="$OLD_JWT_SECRET" \
      --from-literal=JWT_SECRET_PREVIOUS_UNTIL="$UNTIL" \
      --from-literal=SEP10_SERVER_SECRET=<same-as-before> \
      --dry-run=client -o yaml | kubectl apply -f - --namespace <your-namespace>
-   kubectl rollout restart deployment/scout-off-backend --namespace <your-namespace>
+   kubectl rollout restart deployment/five-set-backend --namespace <your-namespace>
    ```
 
    New tokens are signed only with `JWT_SECRET`. Tokens signed with the old
@@ -617,18 +617,18 @@ For non-JWT secrets, rotate by deleting and re-creating the Secret, then
 triggering a rollout:
 
 ```bash
-kubectl delete secret scout-off-secrets --namespace <your-namespace>
-kubectl create secret generic scout-off-secrets \
+kubectl delete secret five-set-secrets --namespace <your-namespace>
+kubectl create secret generic five-set-secrets \
   --from-literal=CONTRACT_ID=<new-value> \
   --from-literal=JWT_SECRET=<new-value> \
   --namespace <your-namespace>
-kubectl rollout restart deployment/scout-off-backend --namespace <your-namespace>
+kubectl rollout restart deployment/five-set-backend --namespace <your-namespace>
 ```
 
 ### 2. Install the chart
 
 ```bash
-helm install scout-off-backend ./helm/scout-off-backend \
+helm install five-set-backend ./helm/five-set-backend \
   --namespace <your-namespace> \
   --create-namespace \
   --set image.tag=<git-sha-or-semver>
@@ -637,7 +637,7 @@ helm install scout-off-backend ./helm/scout-off-backend \
 ### 3. Upgrade
 
 ```bash
-helm upgrade scout-off-backend ./helm/scout-off-backend \
+helm upgrade five-set-backend ./helm/five-set-backend \
   --namespace <your-namespace> \
   --set image.tag=<new-tag>
 ```
@@ -647,7 +647,7 @@ helm upgrade scout-off-backend ./helm/scout-off-backend \
 Create a `my-values.yaml` file with any overrides and pass it with `-f`:
 
 ```bash
-helm upgrade --install scout-off-backend ./helm/scout-off-backend \
+helm upgrade --install five-set-backend ./helm/five-set-backend \
   --namespace production \
   -f my-values.yaml \
   --set image.tag=v1.2.3
@@ -665,26 +665,26 @@ Common overrides:
 | `hpa.targetMemoryUtilizationPercentage` | `80`                | Memory threshold to trigger scale-up                                                                                        |
 | `pdb.enabled`                           | `false`             | Enable a PodDisruptionBudget. Enable for multi-replica (PostgreSQL-backed) deployments                                      |
 | `ingress.enabled`                       | `false`             | Expose the service via an Ingress                                                                                           |
-| `ingress.hosts[0].host`                 | `api.scoutoff.io`   | Public hostname                                                                                                             |
-| `ingress.tls[0].secretName`             | `scout-off-tls`     | TLS certificate Secret name                                                                                                 |
+| `ingress.hosts[0].host`                 | `api.FiveSet.io`   | Public hostname                                                                                                             |
+| `ingress.tls[0].secretName`             | `five-set-tls`     | TLS certificate Secret name                                                                                                 |
 | `resources.requests.cpu`                | `100m`              | CPU request                                                                                                                 |
 | `resources.limits.cpu`                  | `500m`              | CPU limit                                                                                                                   |
 | `resources.requests.memory`             | `256Mi`             | Memory request                                                                                                              |
 | `resources.limits.memory`               | `512Mi`             | Memory limit                                                                                                                |
-| `secretName`                            | `scout-off-secrets` | Name of the Kubernetes Secret                                                                                               |
+| `secretName`                            | `five-set-secrets` | Name of the Kubernetes Secret                                                                                               |
 | `env.NODE_ENV`                          | `production`        | Node environment                                                                                                            |
 | `env.DB_DRIVER`                         | `sqlite`            | `sqlite` or `postgres`                                                                                                      |
 
 ### 5. Lint the chart
 
 ```bash
-helm lint helm/scout-off-backend
+helm lint helm/five-set-backend
 ```
 
 ### 6. Render templates locally (dry-run)
 
 ```bash
-helm template scout-off-backend ./helm/scout-off-backend \
+helm template five-set-backend ./helm/five-set-backend \
   --set image.tag=local-test
 ```
 
@@ -700,7 +700,7 @@ default**, so nothing changes unless you opt in, and both require the
 `monitoring.coreos.com/v1` CRDs (for example from kube-prometheus-stack).
 
 ```bash
-helm upgrade --install scout-off-backend ./helm/scout-off-backend \
+helm upgrade --install five-set-backend ./helm/five-set-backend \
   --set metrics.serviceMonitor.enabled=true \
   --set metrics.prometheusRule.enabled=true \
   --set metrics.serviceMonitor.additionalLabels.release=kube-prometheus-stack
@@ -711,7 +711,7 @@ with a configurable `interval` and `scrapeTimeout`. When metrics auth is in
 place, point it at an existing Secret:
 
 ```bash
---set metrics.serviceMonitor.bearerTokenSecret.name=scout-off-metrics-token \
+--set metrics.serviceMonitor.bearerTokenSecret.name=five-set-metrics-token \
 --set metrics.serviceMonitor.bearerTokenSecret.key=token
 ```
 
@@ -720,12 +720,12 @@ threshold and `for` duration is a value, and each alert can be disabled:
 
 | Alert                       | Default expression                                          | Value path                                |
 | --------------------------- | ----------------------------------------------------------- | ----------------------------------------- |
-| `ScoutOffIndexerLagHigh`    | `indexer_ledger_lag > 100` for `10m`                        | `metrics.prometheusRule.rules.indexerLag` |
-| `ScoutOffWebhookDLQGrowing` | `sum(scout_off_webhook_dead_letters_total) > 100` for `15m` | `...rules.webhookDlqDepth`                |
-| `ScoutOffTierDivergence`    | `increase(scout_off_tier_divergence_total[1h]) > 0`         | `...rules.tierDivergence`                 |
-| `ScoutOffStuckPins`         | `stuck_pending_pins_count > 0` for `30m`                    | `...rules.stuckPins`                      |
-| `ScoutOffHigh5xxRate`       | 5xx/total ratio `> 0.05` for `5m`                           | `...rules.high5xxRate`                    |
-| `ScoutOffNotReady`          | pod not ready (`kube-state-metrics`), disabled by default   | `...rules.notReady`                       |
+| `FiveSetIndexerLagHigh`    | `indexer_ledger_lag > 100` for `10m`                        | `metrics.prometheusRule.rules.indexerLag` |
+| `FiveSetWebhookDLQGrowing` | `sum(five_set_webhook_dead_letters_total) > 100` for `15m` | `...rules.webhookDlqDepth`                |
+| `FiveSetTierDivergence`    | `increase(five_set_tier_divergence_total[1h]) > 0`         | `...rules.tierDivergence`                 |
+| `FiveSetStuckPins`         | `stuck_pending_pins_count > 0` for `30m`                    | `...rules.stuckPins`                      |
+| `FiveSetHigh5xxRate`       | 5xx/total ratio `> 0.05` for `5m`                           | `...rules.high5xxRate`                    |
+| `FiveSetNotReady`          | pod not ready (`kube-state-metrics`), disabled by default   | `...rules.notReady`                       |
 
 Add your own rules with `metrics.prometheusRule.extraRules`. Each alert links
 to the [Prometheus alerts runbook](docs/runbook.md#prometheus-alerts).
@@ -733,7 +733,7 @@ to the [Prometheus alerts runbook](docs/runbook.md#prometheus-alerts).
 Validate the rendered CRDs locally:
 
 ```bash
-helm template scout-off-backend ./helm/scout-off-backend \
+helm template five-set-backend ./helm/five-set-backend \
   --set metrics.serviceMonitor.enabled=true \
   --set metrics.prometheusRule.enabled=true > /tmp/rendered.yaml
 
@@ -760,19 +760,19 @@ workflow artifact.
 Verify an image before running it:
 
 ```bash
-IMAGE=ghcr.io/scout-off/scout-off-backend
+IMAGE=ghcr.io/five-set/five-set-backend
 DIGEST=sha256:<digest printed by the publish-image job>
 
 # 1. Signature must come from this repository's deploy workflow on main.
 cosign verify \
-  --certificate-identity-regexp '^https://github.com/scout-off/scout-off-backend/\.github/workflows/deploy-mainnet\.yml@refs/heads/main$' \
+  --certificate-identity-regexp '^https://github.com/five-set/five-set-backend/\.github/workflows/deploy-mainnet\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   "${IMAGE}@${DIGEST}"
 
 # 2. SBOM attestation must exist and match the same identity.
 cosign verify-attestation \
   --type spdxjson \
-  --certificate-identity-regexp '^https://github.com/scout-off/scout-off-backend/\.github/workflows/deploy-mainnet\.yml@refs/heads/main$' \
+  --certificate-identity-regexp '^https://github.com/five-set/five-set-backend/\.github/workflows/deploy-mainnet\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   "${IMAGE}@${DIGEST}"
 
@@ -787,7 +787,7 @@ identity regexp.
 Pin the Helm release to the signed tag so the running image is the one that was
 verified: `--set image.tag=mainnet-<sha>`. Better still, pin by digest once your
 registry supports it (`image.repository` accepts
-`ghcr.io/scout-off/scout-off-backend@sha256:...` when the chart value is set
+`ghcr.io/five-set/five-set-backend@sha256:...` when the chart value is set
 with an empty tag).
 
 To **enforce** verification at admission time, see the Kyverno policy in
@@ -796,10 +796,10 @@ To **enforce** verification at admission time, see the Kyverno policy in
 ### 7. Uninstall
 
 ```bash
-helm uninstall scout-off-backend --namespace <your-namespace>
+helm uninstall five-set-backend --namespace <your-namespace>
 ```
 
-> **Note:** Uninstalling the chart does **not** delete the `scout-off-secrets`
+> **Note:** Uninstalling the chart does **not** delete the `five-set-secrets`
 > Secret. Delete it manually if you are tearing down the environment entirely.
 
 ## Cache Configuration
@@ -835,7 +835,7 @@ CACHE_NAMESPACE=production-green
 > **Helm:** Add `CACHE_NAMESPACE` to the Kubernetes Secret alongside `REDIS_URL`:
 >
 > ```bash
-> kubectl create secret generic scout-off-secrets ... \
+> kubectl create secret generic five-set-secrets ... \
 >   --from-literal=REDIS_URL=redis://:password@host:6379 \
 >   --from-literal=CACHE_NAMESPACE=production
 > ```
@@ -927,7 +927,7 @@ The event indexer (`src/services/indexer.ts`) currently assumes a **single contr
 
 **Workaround:** For multi-contract deployments, deploy separate indexer instances for each contract, each pointing to a different `CONTRACT_ID`.
 
-**Tracking:** See [GitHub Issue #XXX](https://github.com/scoutoff/scout-off-backend/issues/XXX) for planned multi-contract indexer support.
+**Tracking:** See [GitHub Issue #XXX](https://github.com/FiveSet/five-set-backend/issues/XXX) for planned multi-contract indexer support.
 
 ### Configuration Examples
 
@@ -987,7 +987,7 @@ The server auto-creates the SQLite database on first start using `db/001_initial
 For schema changes, add a new numbered migration file (`db/002_*.sql`) and apply it before deploying:
 
 ```bash
-sqlite3 scout-off.db < db/002_your_migration.sql
+sqlite3 five-set.db < db/002_your_migration.sql
 ```
 
 Always back up the database file before running migrations in production.
@@ -1001,23 +1001,23 @@ It supports local paths, AWS S3, and Google Cloud Storage.
 
 | Variable      | Required | Description                                            |
 | ------------- | -------- | ------------------------------------------------------ |
-| `DB_PATH`     | —        | Path to the SQLite file (default: `scout-off.db`)      |
+| `DB_PATH`     | —        | Path to the SQLite file (default: `five-set.db`)      |
 | `BACKUP_DEST` | ✅       | Backup destination — local path, `s3://…`, or `gs://…` |
 
 ### One-off backup
 
 ```bash
 # Local
-DB_PATH=/data/scout-off.db BACKUP_DEST=/var/backups/scout-off npm run backup-db
+DB_PATH=/data/five-set.db BACKUP_DEST=/var/backups/five-set npm run backup-db
 
 # AWS S3 (requires aws CLI and credentials in environment)
-DB_PATH=/data/scout-off.db BACKUP_DEST=s3://my-bucket/scout-off-backups npm run backup-db
+DB_PATH=/data/five-set.db BACKUP_DEST=s3://my-bucket/five-set-backups npm run backup-db
 
 # Google Cloud Storage (requires gsutil / gcloud SDK)
-DB_PATH=/data/scout-off.db BACKUP_DEST=gs://my-bucket/scout-off-backups npm run backup-db
+DB_PATH=/data/five-set.db BACKUP_DEST=gs://my-bucket/five-set-backups npm run backup-db
 
 # Equivalent direct invocation
-DB_PATH=/data/scout-off.db BACKUP_DEST=/var/backups/scout-off bash scripts/backup-db.sh
+DB_PATH=/data/five-set.db BACKUP_DEST=/var/backups/five-set bash scripts/backup-db.sh
 ```
 
 The script exits with code `1` and prints an error to stderr on any failure (file missing, CLI not found, copy error, or verification failure).
@@ -1036,46 +1036,46 @@ Run periodic drills against historical backups to confirm they remain restorable
 
 ```bash
 # Local backup + sidecar created at backup time
-npm run backup-db -- --verify-only /var/backups/scout-off/scout-off-20250720T120000Z.db
+npm run backup-db -- --verify-only /var/backups/five-set/five-set-20250720T120000Z.db
 
 # S3 (downloads backup and .counts sidecar automatically)
-npm run backup-db -- --verify-only s3://my-bucket/scout-off-backups/scout-off-20250720T120000Z.db
+npm run backup-db -- --verify-only s3://my-bucket/five-set-backups/five-set-20250720T120000Z.db
 
 # GCS
-npm run backup-db -- --verify-only gs://my-bucket/scout-off-backups/scout-off-20250720T120000Z.db
+npm run backup-db -- --verify-only gs://my-bucket/five-set-backups/five-set-20250720T120000Z.db
 
 # Direct verifier with explicit expected counts (e.g. if the sidecar was lost)
 EXPECT_PLAYERS=120 EXPECT_EVENTS=5400 EXPECT_MIGRATIONS=18 \
-  npm run verify-backup -- /var/backups/scout-off/scout-off-20250720T120000Z.db
+  npm run verify-backup -- /var/backups/five-set/five-set-20250720T120000Z.db
 
 # Equivalent direct invocations
-bash scripts/backup-db.sh --verify-only /var/backups/scout-off/scout-off-20250720T120000Z.db
+bash scripts/backup-db.sh --verify-only /var/backups/five-set/five-set-20250720T120000Z.db
 EXPECT_PLAYERS=120 EXPECT_EVENTS=5400 EXPECT_MIGRATIONS=18 \
-  bash scripts/verify-backup.sh /var/backups/scout-off/scout-off-20250720T120000Z.db
+  bash scripts/verify-backup.sh /var/backups/five-set/five-set-20250720T120000Z.db
 ```
 
 Suggested schedule: weekly verification of the most recent backup, plus a monthly spot-check of a random older backup. Failed verification exits non-zero — wire alerts to your cron/systemd log monitoring the same way as backup failures.
 
-Example weekly cron (`/etc/cron.d/scout-off-backup-verify`):
+Example weekly cron (`/etc/cron.d/five-set-backup-verify`):
 
 ```cron
-0 3 * * 0 ubuntu LATEST=$(aws s3 ls s3://my-bucket/scout-off-backups/ | awk '/\.db$/ { print $4 }' | sort | tail -1) && \
-  bash /opt/scout-off/scripts/backup-db.sh --verify-only "s3://my-bucket/scout-off-backups/${LATEST}" >> /var/log/scout-off-backup-verify.log 2>&1
+0 3 * * 0 ubuntu LATEST=$(aws s3 ls s3://my-bucket/five-set-backups/ | awk '/\.db$/ { print $4 }' | sort | tail -1) && \
+  bash /opt/five-set/scripts/backup-db.sh --verify-only "s3://my-bucket/five-set-backups/${LATEST}" >> /var/log/five-set-backup-verify.log 2>&1
 ```
 
 ### Scheduling via cron
 
-Add an entry to `/etc/cron.d/scout-off-backup` (runs hourly):
+Add an entry to `/etc/cron.d/five-set-backup` (runs hourly):
 
 ```cron
-0 * * * * ubuntu DB_PATH=/data/scout-off.db BACKUP_DEST=s3://my-bucket/scout-off-backups bash /opt/scout-off/scripts/backup-db.sh >> /var/log/scout-off-backup.log 2>&1
+0 * * * * ubuntu DB_PATH=/data/five-set.db BACKUP_DEST=s3://my-bucket/five-set-backups bash /opt/five-set/scripts/backup-db.sh >> /var/log/five-set-backup.log 2>&1
 ```
 
-Or as a systemd timer (`/etc/systemd/system/scout-off-backup.timer`):
+Or as a systemd timer (`/etc/systemd/system/five-set-backup.timer`):
 
 ```ini
 [Unit]
-Description=ScoutOff database backup
+Description=FiveSet database backup
 
 [Timer]
 OnCalendar=hourly
@@ -1085,22 +1085,22 @@ Persistent=true
 WantedBy=timers.target
 ```
 
-With a companion service (`/etc/systemd/system/scout-off-backup.service`):
+With a companion service (`/etc/systemd/system/five-set-backup.service`):
 
 ```ini
 [Unit]
-Description=ScoutOff database backup
+Description=FiveSet database backup
 
 [Service]
 Type=oneshot
-EnvironmentFile=/etc/scout-off.env
-ExecStart=/bin/bash /opt/scout-off/scripts/backup-db.sh
+EnvironmentFile=/etc/five-set.env
+ExecStart=/bin/bash /opt/five-set/scripts/backup-db.sh
 ```
 
 Enable with:
 
 ```bash
-systemctl enable --now scout-off-backup.timer
+systemctl enable --now five-set-backup.timer
 ```
 
 ### Backup retention
@@ -1109,7 +1109,7 @@ The script does not manage retention. Use your cloud provider's lifecycle polici
 
 ```bash
 # Delete local backups older than 7 days
-find /var/backups/scout-off -name '*.db' -mtime +7 -delete
+find /var/backups/five-set -name '*.db' -mtime +7 -delete
 ```
 
 For S3, configure an [Object Lifecycle rule](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html) to expire objects after your desired retention window.
@@ -1196,7 +1196,7 @@ Response example:
       "latencyMs": 3
     },
     "db": {
-      "endpoint": "sqlite (./scout-off.db)",
+      "endpoint": "sqlite (./five-set.db)",
       "version": "SQLite 3.39.5",
       "status": "ok",
       "latencyMs": 1
@@ -1275,24 +1275,24 @@ Staging uses a local blue-green deployment strategy to eliminate restart downtim
 
 ### Topology
 
-- **Process Manager**: PM2 manages two identical Node.js services named `scout-off-backend-blue` (port 4000) and `scout-off-backend-green` (port 4001).
+- **Process Manager**: PM2 manages two identical Node.js services named `five-set-backend-blue` (port 4000) and `five-set-backend-green` (port 4001).
 - **Reverse Proxy**: Nginx routes traffic to the active slot.
 - **State**: The currently active slot is stored in a `.active-slot` file in the deployment root.
 
 ### Nginx Configuration Requirement
 
-To support dynamic traffic flipping, Nginx must be configured to use a dedicated upstream config block located at `/etc/nginx/conf.d/scout-off-upstream.conf`.
+To support dynamic traffic flipping, Nginx must be configured to use a dedicated upstream config block located at `/etc/nginx/conf.d/five-set-upstream.conf`.
 
 1. Create the upstream config file:
    ```bash
-   sudo touch /etc/nginx/conf.d/scout-off-upstream.conf
-   sudo chmod 666 /etc/nginx/conf.d/scout-off-upstream.conf
-   echo "upstream scout_off_backend { server 127.0.0.1:4000; }" > /etc/nginx/conf.d/scout-off-upstream.conf
+   sudo touch /etc/nginx/conf.d/five-set-upstream.conf
+   sudo chmod 666 /etc/nginx/conf.d/five-set-upstream.conf
+   echo "upstream five_set_backend { server 127.0.0.1:4000; }" > /etc/nginx/conf.d/five-set-upstream.conf
    ```
-2. In your main Nginx site config (e.g., `/etc/nginx/sites-available/scout-off`), use the upstream:
+2. In your main Nginx site config (e.g., `/etc/nginx/sites-available/five-set`), use the upstream:
    ```nginx
    location / {
-       proxy_pass http://scout_off_backend;
+       proxy_pass http://five_set_backend;
        # ... other proxy headers ...
    }
    ```
@@ -1310,6 +1310,7 @@ To manually view the PM2 processes:
 
 ```bash
 pm2 status
-pm2 logs scout-off-backend-blue
-pm2 logs scout-off-backend-green
+pm2 logs five-set-backend-blue
+pm2 logs five-set-backend-green
 ```
+

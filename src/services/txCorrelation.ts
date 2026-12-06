@@ -32,7 +32,7 @@ import { getDriver } from '../db';
 import { getCorrelationId, requestContext } from '../utils/requestContext';
 import { logger } from '../utils/logger';
 
-const tracer = trace.getTracer('scout-off-backend');
+const tracer = trace.getTracer('five-set-backend');
 
 /** Stellar text memos are capped at 28 bytes. */
 export const CORRELATION_MEMO_MAX_BYTES = 28;
@@ -198,3 +198,4 @@ export async function purgeOldTxCorrelations(maxAgeMs: number): Promise<number> 
     return 0;
   }
 }
+

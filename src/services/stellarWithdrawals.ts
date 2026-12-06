@@ -17,7 +17,7 @@ import {
   server,
 } from './stellarCore';
 
-const tracer = trace.getTracer('scout-off-backend');
+const tracer = trace.getTracer('five-set-backend');
 
 export interface FeeWithdrawalResult {
   transactionId: string;
@@ -317,3 +317,4 @@ export async function getFeeBalance(): Promise<bigint> {
     }
   });
 }
+

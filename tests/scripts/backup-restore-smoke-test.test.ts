@@ -109,7 +109,7 @@ function waitForPort(port: number, timeoutMs: number): Promise<boolean> {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'scout-off-smoke-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'five-set-smoke-'));
   });
 
   afterEach(() => {
@@ -346,3 +346,4 @@ function waitForPort(port: number, timeoutMs: number): Promise<boolean> {
     expect(stderr).toMatch(/ERROR|failed|Backup creation failed/i);
   });
 });
+

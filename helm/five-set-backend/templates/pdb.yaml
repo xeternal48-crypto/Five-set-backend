@@ -2,15 +2,16 @@
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
-  name: {{ include "scout-off-backend.fullname" . }}
+  name: {{ include "five-set-backend.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "scout-off-backend.labels" . | nindent 4 }}
+    {{- include "five-set-backend.labels" . | nindent 4 }}
 spec:
   # At least one pod must remain available during voluntary disruptions such
   # as node drain or cluster upgrades, preventing a complete outage.
   minAvailable: {{ .Values.pdb.minAvailable }}
   selector:
     matchLabels:
-      {{- include "scout-off-backend.selectorLabels" . | nindent 6 }}
+      {{- include "five-set-backend.selectorLabels" . | nindent 6 }}
 {{- end }}
+

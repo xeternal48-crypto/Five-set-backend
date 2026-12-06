@@ -55,7 +55,7 @@ export async function consumeTracedMessage<T>(
   if (!origin) return fn(data);
   // Use the extracted parent for sampling, and a link for the async boundary.
   const parent = trace.setSpanContext(ROOT_CONTEXT, origin);
-  return trace.getTracer('scout-off-backend').startActiveSpan(
+  return trace.getTracer('five-set-backend').startActiveSpan(
     name,
     {
       kind: SpanKind.CONSUMER,
@@ -76,3 +76,4 @@ export async function consumeTracedMessage<T>(
     },
   );
 }
+
