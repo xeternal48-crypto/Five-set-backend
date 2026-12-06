@@ -27,7 +27,7 @@ jobs:
             ~/.cargo/git
             contracts/target
           key: contract-abi-${{ runner.os }}-${{ hashFiles('contracts/Cargo.lock') }}
-      - uses: stellar/stellar-cli@v23.0.1
+      - uses: stellar/stellar-cli@v30.0.1
       - name: Run ABI classifier tests
         run: node --test scripts/tests/contract-spec-compat.test.cjs
       - name: Extract proposed contract interfaces
